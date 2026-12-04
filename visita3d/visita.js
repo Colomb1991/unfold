@@ -1,7 +1,8 @@
 /* Unfold: la visita 3D leggera. La casa arriva gia' costruita (entra.json + entra.bin, scritti da
    strumenti/visita-leggera.js): qui ci sono solo il disegno e i comandi.
-   Dall'alto: un dito ruota, due dita avvicinano e spostano. Dentro: si trascina per guardarsi
-   intorno, si tocca il pavimento (o si usa la leva, o le frecce) per camminare. */
+   Dall'alto: un dito ruota, due dita avvicinano e spostano, due tocchi avvicinano a un punto; gli stessi
+   movimenti hanno i pulsanti in basso, e una guida con le mani disegnate li spiega la prima volta.
+   Dentro: si trascina per guardarsi intorno, si tocca il pavimento (o si usa la leva, o le frecce) per camminare. */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -98,6 +99,7 @@
   var orbita = { yaw: 0.6, pitch: 0.95, dist: 20, bersaglio: null, toccata: false };
   var passo = { x: 0, z: 0, yaw: 0, pitch: -0.14, meta: null, fermoDa: 0, stanza: '' };
   var tasti = {}, leva = { x: 0, y: 0, id: null }, segno;
+  var anim = null, riparti = null, barraAlto = null, guida = null;
 
   Promise.all([fetch('entra.json').then(function (r) { if (!r.ok) throw new Error('manca entra.json'); return r.json(); }), scarica('entra.bin', 6, 88)])
     .then(function (v) { dati = v[0]; stato.textContent = 'Preparo le stanze…'; avanza.style.width = '92%'; return new Promise(function (ok) { setTimeout(function () { ok(v[1]); }, 30); }); })
@@ -195,6 +197,7 @@
     window.__visita = { passo: passo, orbita: orbita, cam: cam, dati: dati, scena: scena, ridisegna: ridisegna, libero: libero };
     comandi();
     misura(); inquadra();
+    riparti = { yaw: orbita.yaw, pitch: orbita.pitch, x: orbita.bersaglio.x, z: orbita.bersaglio.z };
     var chiesto = new URLSearchParams(location.search), stanzaChiesta = dati.stanze.filter(function (s) { return s.id === chiesto.get('stanza'); })[0];
     metti(chiesto.get('vista') === 'dentro' || stanzaChiesta ? 'dentro' : 'alto');
     if (stanzaChiesta) vaiIn(stanzaChiesta);
@@ -207,6 +210,9 @@
     pronto = true;
     avanza.style.width = '100%';
     setTimeout(function () { attesa.classList.add('via'); }, 150);
+    // La prima volta dall'alto si spiega come si muove la casa (?guida=1 la apre sempre, ?guida=0 mai).
+    var g = chiesto.get('guida');
+    if (modo === 'alto' && g !== '0' && (g === '1' || !guidaVista())) setTimeout(apriGuida, 600);
     window.addEventListener('resize', ridimensiona);
     window.addEventListener('orientationchange', function () { setTimeout(ridimensiona, 250); });
   }
@@ -231,12 +237,13 @@
       [[m[0] - ux - uz, m[1] - uz + ux], [m[0] - ux + uz, m[1] - uz - ux], [m[2] + ux - uz, m[3] + uz + ux], [m[2] + ux + uz, m[3] + uz - ux]].forEach(function (q) { sagoma.push([q[0], 0, q[1]], [q[0], 1.3, q[1]]); });
     });
     cam.fov = 38; cam.updateProjectionMatrix();
+    var basso = window.innerHeight > 500;
     for (k = 0; k < 6; k++) {
       posaOrbita(); cam.updateMatrixWorld(true);
       var mass = 0;
       for (i = 0; i < sagoma.length; i++) {
         v.set(sagoma[i][0], sagoma[i][1], sagoma[i][2]).project(cam);
-        mass = Math.max(mass, Math.abs(v.x) / 0.93, Math.abs(v.y - 0.02) / 0.74);
+        mass = Math.max(mass, Math.abs(v.x) / (basso ? 0.93 : 0.8), Math.abs(v.y - (basso ? 0.07 : 0.08)) / (basso ? 0.7 : 0.66));
       }
       orbita.dist *= mass;
     }
@@ -251,12 +258,14 @@
     if (alto && !orbita.toccata) inquadra();
     cam.fov = alto ? 38 : fovDentro(); cam.near = alto ? 0.3 : 0.06; cam.updateProjectionMatrix();
     $('alto').setAttribute('aria-pressed', alto); $('dentro').setAttribute('aria-pressed', !alto);
-    $('stanze').hidden = alto; $('leva').hidden = alto;
+    $('stanze').hidden = alto; $('leva').hidden = alto; if (barraAlto) barraAlto.hidden = !alto;
+    if (!alto) anim = null;
     segno.visible = false; passo.meta = null;
     var a = $('aiuto'), tocco = matchMedia('(pointer: coarse)').matches;
-    a.textContent = alto ? (tocco ? 'Un dito ruota la casa · due dita la avvicinano' : 'Trascina per ruotare · rotella per avvicinare')
+    a.textContent = alto ? (tocco ? 'Un dito gira la casa · due dita la avvicinano e la spostano' : 'Trascina per girare · rotella per avvicinare · tasto destro per spostare')
       : (tocco ? 'Trascina per guardarti intorno · tocca il pavimento per camminare' : 'Trascina per guardarti intorno · clic sul pavimento o frecce per camminare');
-    a.classList.toggle('su', !alto); a.classList.remove('via'); clearTimeout(metti.t); metti.t = setTimeout(function () { a.classList.add('via'); }, 6500);
+    a.classList.toggle('su', !alto); a.classList.toggle('alto', alto); a.classList.remove('via'); clearTimeout(metti.t); metti.t = setTimeout(function () { a.classList.add('via'); }, 6500);
+    if (guida && !guida.hidden) a.classList.add('via');
     if (alto) $('dove').textContent = 'Vista dall\'alto'; else dove();
     renderer.shadowMap.needsUpdate = true;
     ridisegna();
@@ -432,7 +441,8 @@
   function giro(ora) {
     var dt = Math.min(0.05, ultimo ? (ora - ultimo) / 1000 : 0.016); ultimo = ora;
     var ancora = false;
-    if (modo === 'dentro') ancora = cammina(dt);
+    if (anim) ancora = anima(ora);
+    if (modo === 'dentro') ancora = cammina(dt) || ancora;
     if (sporco || ancora) { sporco = false; disegna(); }
     if (ancora) requestAnimationFrame(giro); else { inMoto = false; ultimo = 0; }
   }
@@ -442,10 +452,142 @@
     renderer.render(scena, cam);
   }
 
+  /* ---------- dall'alto: pulsanti, due tocchi e guida ---------- */
+  function statoOrbita() { return { yaw: orbita.yaw, pitch: orbita.pitch, dist: orbita.dist, x: orbita.bersaglio.x, z: orbita.bersaglio.z }; }
+  /** Porta la vista dall'alto verso un'altra posa, senza scatti. */
+  function vai(verso, ms) {
+    var da = statoOrbita(), a = {}, k;
+    for (k in da) a[k] = verso[k] === undefined ? da[k] : verso[k];
+    a.dist = Math.max(2.5, Math.min(90, a.dist));
+    anim = { da: da, a: a, t0: 0, dur: ms || 480 };
+    ridisegna();
+  }
+  function anima(ora) {
+    var A = anim, t, e;
+    if (!A.t0) A.t0 = ora;
+    t = Math.min(1, (ora - A.t0) / A.dur); e = t < 0.5 ? 2 * t * t : 1 - Math.pow(2 - 2 * t, 2) / 2;
+    orbita.yaw = A.da.yaw + (A.a.yaw - A.da.yaw) * e;
+    orbita.pitch = A.da.pitch + (A.a.pitch - A.da.pitch) * e;
+    orbita.dist = A.da.dist * Math.pow(A.a.dist / A.da.dist, e);
+    orbita.bersaglio.x = A.da.x + (A.a.x - A.da.x) * e; orbita.bersaglio.z = A.da.z + (A.a.z - A.da.z) * e;
+    sporco = true;
+    if (t >= 1) { anim = null; return false; }
+    return true;
+  }
+  /** Mentre la casa si muove, il tocco successivo parte da dove arrivera': tre tocchi su + avvicinano tre volte. */
+  function arrivo() { return anim ? anim.a : statoOrbita(); }
+  function avvicina(k) { vai({ dist: arrivo().dist * k }); orbita.toccata = true; }
+  /** Un ottavo di giro; verso -1 come trascinare verso destra (la casa gira in senso antiorario), +1 il contrario. */
+  function gira(verso) { vai({ yaw: arrivo().yaw + verso * Math.PI / 4 }); orbita.toccata = true; }
+  /** Torna alla vista di partenza: la casa intera, al centro, per il lungo. */
+  function rimetti() {
+    var ora = statoOrbita(), verso;
+    anim = null;
+    orbita.yaw = riparti.yaw; orbita.pitch = riparti.pitch; orbita.bersaglio.x = riparti.x; orbita.bersaglio.z = riparti.z;
+    inquadra(); verso = statoOrbita();
+    orbita.yaw = ora.yaw; orbita.pitch = ora.pitch; orbita.dist = ora.dist; orbita.bersaglio.x = ora.x; orbita.bersaglio.z = ora.z;
+    verso.yaw += Math.round((ora.yaw - verso.yaw) / (2 * Math.PI)) * 2 * Math.PI; // la rotazione piu' corta
+    vai(verso, 650); orbita.toccata = false;
+  }
+  /** Due tocchi su un punto della casa: ci si avvicina li'. */
+  function avvicinaA(x, y) {
+    var r = new T.Raycaster(), c, p, mn = dati.ingombro.min, mx = dati.ingombro.max;
+    r.setFromCamera(new T.Vector2(x / window.innerWidth * 2 - 1, -(y / window.innerHeight) * 2 + 1), cam);
+    c = r.intersectObjects(pavimenti, false); if (!c.length) return;
+    p = c[0].point;
+    vai({ x: Math.max(mn[0], Math.min(mx[0], p.x)), z: Math.max(mn[2], Math.min(mx[2], p.z)), dist: Math.max(5, arrivo().dist * 0.5) }, 600);
+    orbita.toccata = true;
+  }
+  function guidaVista() { try { return localStorage.getItem('unfold-guida-alto') === '1'; } catch (x) { return false; } }
+  function apriGuida() {
+    if (!guida || modo !== 'alto') return;
+    guida.hidden = false; $('aiuto').classList.add('via');
+    var b = guida.querySelector('.guida__ok'); if (b && b.focus) { try { b.focus({ preventScroll: true }); } catch (x) {} }
+  }
+  function chiudiGuida() { guida.hidden = true; try { localStorage.setItem('unfold-guida-alto', '1'); } catch (x) {} }
+
+  /** I disegni della guida (92 x 62): una mano vista dal dorso, il punto toccato in rame, le frecce del movimento.
+      Col mouse: il mouse col tasto da usare acceso. */
+  var MANI = {
+    indice: [[24.5, 6.5], '<rect x="19" y="2" width="11" height="42" rx="5.5"/><rect x="29.5" y="30" width="10.5" height="18" rx="5.25"/><rect x="39" y="33" width="9.5" height="16" rx="4.75"/><rect x="47" y="37" width="8.5" height="14" rx="4.25"/><rect x="17" y="40" width="39" height="32" rx="12"/><rect x="-5.5" y="-28" width="11" height="28" rx="5.5" transform="translate(21 64) rotate(-50)"/><rect x="23" y="62" width="30" height="20" rx="6"/>'],
+    due: [[22, 8.5, 33.5, 5.5], '<rect x="16.5" y="4" width="11" height="42" rx="5.5"/><rect x="28" y="1" width="11" height="44" rx="5.5"/><rect x="39" y="33" width="9.5" height="16" rx="4.75"/><rect x="47" y="37" width="8.5" height="14" rx="4.25"/><rect x="15" y="40" width="41" height="32" rx="12"/><rect x="-5.5" y="-28" width="11" height="28" rx="5.5" transform="translate(19 64) rotate(-50)"/><rect x="23" y="62" width="30" height="20" rx="6"/>'],
+    pinza: [[57.9, 9.7, 10.2, 41.4], '<rect x="-5.5" y="-40" width="11" height="40" rx="5.5" transform="translate(44 44) rotate(22)"/><rect x="-5.5" y="-32" width="11" height="32" rx="5.5" transform="translate(34 58) rotate(-55)"/><rect x="47" y="33" width="10" height="17" rx="5"/><rect x="55.5" y="36" width="9" height="15" rx="4.5"/><rect x="63" y="40" width="8" height="13" rx="4"/><rect x="28" y="40" width="40" height="30" rx="12"/><rect x="35" y="62" width="28" height="20" rx="6"/>']
+  };
+  function punta(x, y, dx, dy) {
+    var l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, s = '', k, a, c, q;
+    for (k = -1; k <= 1; k += 2) { a = 0.5 * k; c = Math.cos(a); q = Math.sin(a); s += 'M' + (x - 5.5 * (ux * c - uy * q)).toFixed(1) + ' ' + (y - 5.5 * (uy * c + ux * q)).toFixed(1) + 'L' + x.toFixed(1) + ' ' + y.toFixed(1); }
+    return s;
+  }
+  function retta(x1, y1, x2, y2, due) { return 'M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 + punta(x2, y2, x2 - x1, y2 - y1) + (due ? punta(x1, y1, x1 - x2, y1 - y2) : ''); }
+  function disegno(tipo) {
+    var s = '', m, k, tx, ty, pt = function (x, y) { return '<circle class="alone" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="7"/><circle class="pt" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3.4"/>'; };
+    var mano = function (nome, x, y, sc) { m = MANI[nome]; k = sc || 0.62; tx = x - m[0][0] * k; ty = y - m[0][1] * k; s += '<g class="mano" transform="translate(' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ') scale(' + k + ')">' + m[1] + '</g>'; };
+    var dito = function (i) { return [tx + m[0][i] * k, ty + m[0][i + 1] * k]; };
+    var topo = function (acceso) {
+      s += '<rect class="topo" x="34" y="7" width="24" height="40" rx="12"/><path class="topo" d="M46 7v14M34 21h24"/>';
+      if (acceso === 'sinistro') s += '<path class="acceso" d="M45 8.2A11 11 0 0 0 35.2 19V20H45Z"/>';
+      if (acceso === 'destro') s += '<path class="acceso" d="M47 8.2A11 11 0 0 1 56.8 19V20H47Z"/>';
+      s += '<rect class="' + (acceso === 'rotella' ? 'acceso' : 'topo') + '" x="44" y="10.5" width="4" height="7.5" rx="2"/>';
+    };
+    if (tipo === 'gira') { mano('indice', 46, 24); s += pt(46, 24) + '<path class="fr" d="M26 24Q46 2 66 24' + punta(66, 24, 66 - 46, 24 - 2) + punta(26, 24, 26 - 46, 24 - 2) + '"/>'; }
+    else if (tipo === 'pizzica') {
+      mano('pinza', 60, 13); var a = dito(0), b = dito(2), dx = a[0] - b[0], dy = a[1] - b[1], l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l;
+      s += pt(a[0], a[1]) + pt(b[0], b[1]) + '<path class="fr" d="' + retta((a[0] + ux * 7).toFixed(1), (a[1] + uy * 7).toFixed(1), +(a[0] + ux * 17).toFixed(1), +(a[1] + uy * 17).toFixed(1)) + retta((b[0] - ux * 7).toFixed(1), (b[1] - uy * 7).toFixed(1), +(b[0] - ux * 17).toFixed(1), +(b[1] - uy * 17).toFixed(1)) + '"/>';
+    }
+    else if (tipo === 'sposta') { mano('due', 41, 25); var p = dito(0), q = dito(2); s += pt(p[0], p[1]) + pt(q[0], q[1]) + '<path class="fr" d="' + retta(16, 12, 76, 12, true) + '"/>'; }
+    else if (tipo === 'tocchi') { mano('indice', 46, 24); s += '<circle class="onda" cx="46" cy="24" r="11"/><circle class="onda" cx="46" cy="24" r="16.5" style="opacity:.5"/>' + pt(46, 24) + '<text class="due" x="66" y="12">2×</text>'; }
+    else if (tipo === 'mouse-gira') { topo('sinistro'); s += '<path class="fr" d="' + retta(22, 55, 70, 55, true) + '"/>'; }
+    else if (tipo === 'mouse-rotella') { topo('rotella'); s += '<path class="fr" d="' + retta(70, 12, 70, 42, true) + '"/>'; }
+    else if (tipo === 'mouse-destro') { topo('destro'); s += '<path class="fr" d="' + retta(22, 55, 70, 55, true) + '"/>'; }
+    else if (tipo === 'mouse-doppio') { topo('sinistro'); s += '<text class="due" x="64" y="16">2×</text>'; }
+    return '<svg viewBox="0 0 92 62" aria-hidden="true">' + s + '</svg>';
+  }
+  var ICONE = {
+    meno: 'M6 12h12', piu: 'M6 12h12M12 6v12',
+    sinistra: 'M12 20A8 8 0 1 0 6.34 6.34M11.26 5.47L6.34 6.34L7.21 1.42',
+    destra: 'M12 20A8 8 0 1 1 17.66 6.34M12.74 5.47L17.66 6.34L16.79 1.42',
+    tutta: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'
+  };
+  function icona(nome, cl) { return '<svg' + (cl ? ' class="' + cl + '"' : '') + ' viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICONE[nome] + '"/></svg>'; }
+  /** I pulsanti della vista dall'alto e la guida: tutto quello che si fa con le dita si fa anche coi pulsanti. */
+  function pulsantiAlto() {
+    var voci = [
+      ['meno', 'Allontana', function () { avvicina(1 / 0.7); }], ['piu', 'Avvicina', function () { avvicina(0.7); }], null,
+      ['sinistra', 'Gira a sinistra', function () { gira(-1); }], ['destra', 'Gira a destra', function () { gira(1); }], null,
+      ['tutta', 'Tutta la casa', rimetti], ['guida', 'Come si usa', apriGuida]
+    ];
+    barraAlto = document.createElement('div'); barraAlto.className = 'comandi-alto'; barraAlto.id = 'comandi-alto';
+    barraAlto.setAttribute('role', 'group'); barraAlto.setAttribute('aria-label', 'Muovi la casa');
+    voci.forEach(function (v) {
+      if (!v) { barraAlto.appendChild(document.createElement('i')); return; }
+      var b = document.createElement('button'); b.type = 'button'; b.dataset.azione = v[0]; b.title = v[1]; b.setAttribute('aria-label', v[1]);
+      b.innerHTML = ICONE[v[0]] ? icona(v[0]) : '<b aria-hidden="true">?</b>';
+      b.addEventListener('click', v[2]);
+      barraAlto.appendChild(b);
+    });
+    barraAlto.hidden = modo !== 'alto';
+    document.body.appendChild(barraAlto);
+
+    var tocco = matchMedia('(pointer: coarse)').matches;
+    var righe = tocco
+      ? [['gira', '<b>Un dito</b>: gira la casa'], ['pizzica', '<b>Due dita</b>, allargando o stringendo: avvicina e allontana'], ['sposta', '<b>Due dita insieme</b>: sposta la casa'], ['tocchi', '<b>Due tocchi</b> su una stanza: ti avvicini lì']]
+      : [['mouse-gira', '<b>Trascina</b>: gira la casa'], ['mouse-rotella', '<b>Rotella</b>: avvicina e allontana'], ['mouse-destro', '<b>Tasto destro</b> e trascina: sposta la casa'], ['mouse-doppio', '<b>Doppio clic</b> su una stanza: ti avvicini lì']];
+    guida = document.createElement('div'); guida.className = 'guida'; guida.id = 'guida'; guida.hidden = true;
+    guida.setAttribute('role', 'dialog'); guida.setAttribute('aria-modal', 'true'); guida.setAttribute('aria-labelledby', 'guida-titolo');
+    guida.innerHTML = '<div class="guida__carta"><h2 id="guida-titolo">Come si guarda la casa</h2><ul>'
+      + righe.map(function (r) { return '<li>' + disegno(r[0]) + '<span>' + r[1] + '</span></li>'; }).join('')
+      + '</ul><p class="guida__o">Oppure i pulsanti: <span>' + icona('meno', 'mini') + icona('piu', 'mini') + '</span> avvicina, <span>'
+      + icona('sinistra', 'mini') + icona('destra', 'mini') + '</span> gira, <span>' + icona('tutta', 'mini') + '</span> tutta la casa.</p>'
+      + '<button type="button" class="guida__ok">Ho capito</button></div>';
+    guida.addEventListener('click', function (e) { if (e.target === guida || e.target.classList.contains('guida__ok')) chiudiGuida(); });
+    document.body.appendChild(guida);
+  }
+
   /* ---------- comandi ---------- */
   function comandi() {
     document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
-    var el = renderer.domElement, dita = {}, quante = 0, inizio = null, prima = null, raggioMira = new T.Raycaster(), v2 = new T.Vector2();
+    var el = renderer.domElement, dita = {}, quante = 0, inizio = null, prima = null, raggioMira = new T.Raycaster(), v2 = new T.Vector2(), primoTocco = null;
+    pulsantiAlto();
     $('alto').onclick = function () { metti('alto'); };
     $('dentro').onclick = function () { metti('dentro'); };
     el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
@@ -453,6 +595,7 @@
       if (el.setPointerCapture) { try { el.setPointerCapture(e.pointerId); } catch (x) {} }
       dita[e.pointerId] = { x: e.clientX, y: e.clientY }; quante = Object.keys(dita).length;
       inizio = quante === 1 ? { x: e.clientX, y: e.clientY, t: performance.now(), mosso: 0, destro: e.button === 2 } : null; prima = null;
+      if (modo === 'alto') anim = null; // chi tocca la casa la ferma dov'e'
     });
     el.addEventListener('pointermove', function (e) {
       var d = dita[e.pointerId]; if (!d) return;
@@ -475,12 +618,17 @@
       if (!dita[e.pointerId]) return;
       delete dita[e.pointerId]; quante = Object.keys(dita).length; prima = null;
       if (inizio && modo === 'dentro' && inizio.mosso < 9 && performance.now() - inizio.t < 450) tocco(e.clientX, e.clientY);
+      if (inizio && modo === 'alto' && !inizio.destro && inizio.mosso < 9 && performance.now() - inizio.t < 320) { // due tocchi: ci si avvicina li'
+        var ora = performance.now();
+        if (primoTocco && ora - primoTocco.t < 400 && Math.hypot(e.clientX - primoTocco.x, e.clientY - primoTocco.y) < 40) { primoTocco = null; avvicinaA(e.clientX, e.clientY); }
+        else primoTocco = { t: ora, x: e.clientX, y: e.clientY };
+      }
       inizio = null;
     }
     el.addEventListener('pointerup', su); el.addEventListener('pointercancel', su);
     el.addEventListener('wheel', function (e) {
       e.preventDefault();
-      if (modo === 'alto') { orbita.dist = Math.max(2.5, Math.min(90, orbita.dist * Math.exp(e.deltaY * 0.0012))); orbita.toccata = true; }
+      if (modo === 'alto') { anim = null; orbita.dist = Math.max(2.5, Math.min(90, orbita.dist * Math.exp(e.deltaY * 0.0012))); orbita.toccata = true; }
       else { cam.fov = Math.max(40, Math.min(98, cam.fov + e.deltaY * 0.02)); cam.updateProjectionMatrix(); }
       ridisegna();
     }, { passive: false });
@@ -504,7 +652,14 @@
       segno.position.set(passo.meta.x, 0.02, passo.meta.z); segno.visible = true;
       ridisegna();
     }
-    window.addEventListener('keydown', function (e) { if (modo !== 'dentro') return; if (/^(Arrow|Key[WASDQE])/.test(e.code)) { tasti[e.code] = true; e.preventDefault(); ridisegna(); } });
+    window.addEventListener('keydown', function (e) {
+      if (guida && !guida.hidden) { if (e.key === 'Escape' || e.key === 'Enter') { chiudiGuida(); e.preventDefault(); } return; }
+      if (modo === 'alto') { // dall'alto: + e - avvicinano, le frecce girano
+        if (e.key === '+' || e.key === '=') avvicina(0.7); else if (e.key === '-') avvicina(1 / 0.7);
+        else if (e.code === 'ArrowLeft') gira(1); else if (e.code === 'ArrowRight') gira(-1); else return;
+        e.preventDefault(); return;
+      }
+      if (modo !== 'dentro') return; if (/^(Arrow|Key[WASDQE])/.test(e.code)) { tasti[e.code] = true; e.preventDefault(); ridisegna(); } });
     window.addEventListener('keyup', function (e) { delete tasti[e.code]; });
     window.addEventListener('blur', function () { tasti = {}; leva.x = leva.y = 0; });
 
