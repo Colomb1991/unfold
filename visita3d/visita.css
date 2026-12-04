@@ -26,6 +26,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #090F14; col
 .stanze button[aria-current="true"] { border-color: #F0763C; color: #FFC9A8; }
 .leva { position: fixed; left: max(18px, env(safe-area-inset-left)); bottom: calc(max(18px, env(safe-area-inset-bottom)) + 76px); width: 112px; height: 112px; border-radius: 50%; background: rgba(9, 15, 20, 0.42); border: 1px solid rgba(255, 255, 255, 0.22); touch-action: none; }
 .leva[hidden] { display: none; }
+/* La leva a destra, per girarsi: sul pomello l'arco con le due frecce, come nella guida. */
+.leva--destra { left: auto; right: max(18px, env(safe-area-inset-right)); }
+.leva.leva--destra i { background: rgba(240, 118, 60, 0.85) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 15Q12 3 20 15M15.6 12.7L20 15L19.6 10M8.4 12.7L4 15L4.4 10'/%3E%3C/svg%3E") 50% 55% / 28px no-repeat; }
 .leva i { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(240, 118, 60, 0.85); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4); }
 .attesa { position: fixed; inset: 0; display: grid; place-items: center; background: #090F14; text-align: center; padding: 24px; transition: opacity 0.5s; z-index: 5; }
 .attesa.via { opacity: 0; pointer-events: none; }
@@ -78,4 +81,9 @@ button, a { touch-action: manipulation; }
   .guida li { grid-template-columns: 74px 1fr; padding: 4px 0; } .guida li svg { width: 74px; height: 50px; }
   .guida__o { margin: 6px 0 10px; line-height: 1.5; } .guida__ok { min-height: 44px; }
   .stanze { top: calc(max(6px, env(safe-area-inset-top)) + 52px); }
+}
+/* Telefono in piedi ma basso (schermo piccolo o testo ingrandito): le leve restano sopra "Dall'alto / Entra". */
+@media (max-height: 500px) and (orientation: portrait) {
+  .leva { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 76px); width: 112px; height: 112px; }
+  .aiuto.su { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 204px); }
 }

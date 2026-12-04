@@ -2,7 +2,8 @@
    strumenti/visita-leggera.js): qui ci sono solo il disegno e i comandi.
    Dall'alto: un dito ruota, due dita avvicinano e spostano, due tocchi avvicinano a un punto; gli stessi
    movimenti hanno i pulsanti in basso, e una guida con le mani disegnate li spiega la prima volta.
-   Dentro: si trascina per guardarsi intorno, si tocca il pavimento (o si usa la leva, o le frecce) per camminare. */
+   Dentro: si trascina per guardarsi intorno, si tocca il pavimento (o si usa la leva a sinistra, o le frecce) per camminare,
+   e con la leva a destra ci si gira e si guarda in alto e in basso. */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -100,6 +101,7 @@
   var passo = { x: 0, z: 0, yaw: 0, pitch: -0.14, meta: null, fermoDa: 0, stanza: '' };
   var tasti = {}, leva = { x: 0, y: 0, id: null }, segno;
   var anim = null, riparti = null, barraAlto = null, guida = null;
+  var levaGiro = { x: 0, y: 0, id: null }, levaDestra = null; // la leva a destra: ci si gira (e si guarda in alto e in basso)
 
   Promise.all([fetch('entra.json').then(function (r) { if (!r.ok) throw new Error('manca entra.json'); return r.json(); }), scarica('entra.bin', 6, 88)])
     .then(function (v) { dati = v[0]; stato.textContent = 'Preparo le stanze…'; avanza.style.width = '92%'; return new Promise(function (ok) { setTimeout(function () { ok(v[1]); }, 30); }); })
@@ -248,6 +250,11 @@
       orbita.dist *= mass;
     }
   }
+  /** Leve lasciate: niente movimento e pomelli al centro, anche se il dito non si e' alzato sulla leva. */
+  function lasciaLeve() {
+    leva.id = levaGiro.id = null; leva.x = leva.y = levaGiro.x = levaGiro.y = 0;
+    [$('leva'), levaDestra].forEach(function (el) { if (el && el.firstElementChild) el.firstElementChild.style.transform = ''; });
+  }
   function metti(nuovo) {
     modo = nuovo;
     var alto = modo === 'alto';
@@ -258,12 +265,13 @@
     if (alto && !orbita.toccata) inquadra();
     cam.fov = alto ? 38 : fovDentro(); cam.near = alto ? 0.3 : 0.06; cam.updateProjectionMatrix();
     $('alto').setAttribute('aria-pressed', alto); $('dentro').setAttribute('aria-pressed', !alto);
-    $('stanze').hidden = alto; $('leva').hidden = alto; if (barraAlto) barraAlto.hidden = !alto;
+    $('stanze').hidden = alto; $('leva').hidden = alto; if (levaDestra) levaDestra.hidden = alto; if (barraAlto) barraAlto.hidden = !alto;
+    if (alto) lasciaLeve(); // nascoste con un dito sopra: rientrando non si cammina da soli
     if (!alto) anim = null;
     segno.visible = false; passo.meta = null;
     var a = $('aiuto'), tocco = matchMedia('(pointer: coarse)').matches;
     a.textContent = alto ? (tocco ? 'Un dito gira la casa · due dita la avvicinano e la spostano' : 'Trascina per girare · rotella per avvicinare · tasto destro per spostare')
-      : (tocco ? 'Trascina per guardarti intorno · tocca il pavimento per camminare' : 'Trascina per guardarti intorno · clic sul pavimento o frecce per camminare');
+      : (tocco ? 'A sinistra cammini, a destra ti giri · o tocca il pavimento per andarci' : 'Trascina per guardarti intorno · clic sul pavimento o frecce per camminare');
     a.classList.toggle('su', !alto); a.classList.toggle('alto', alto); a.classList.remove('via'); clearTimeout(metti.t); metti.t = setTimeout(function () { a.classList.add('via'); }, 6500);
     if (guida && !guida.hidden) a.classList.add('via');
     if (alto) $('dove').textContent = 'Vista dall\'alto'; else dove();
@@ -412,9 +420,11 @@
   function cammina(dt) {
     var avanti = (tasti.ArrowUp || tasti.KeyW ? 1 : 0) - (tasti.ArrowDown || tasti.KeyS ? 1 : 0) - leva.y;
     var lato = (tasti.KeyD ? 1 : 0) - (tasti.KeyA ? 1 : 0) + leva.x;
-    var gira = (tasti.ArrowLeft || tasti.KeyQ ? 1 : 0) - (tasti.ArrowRight || tasti.KeyE ? 1 : 0);
+    var gira = ((tasti.ArrowLeft || tasti.KeyQ ? 1 : 0) - (tasti.ArrowRight || tasti.KeyE ? 1 : 0)) * 1.6 - curvaLeva(levaGiro.x, 0.12) * 1.9;
+    var su = -curvaLeva(levaGiro.y, 0.3) * 1.1; // leva a destra in su: si guarda in alto; soglia piu' alta, cosi' girandosi l'orizzonte resta fermo
     var mosso = false, vel = 1.7, px = passo.x, pz = passo.z;
-    if (gira) { passo.yaw += gira * 1.6 * dt; mosso = true; }
+    if (gira) { passo.yaw += gira * dt; mosso = true; }
+    if (su) { passo.pitch = Math.max(-1.15, Math.min(1.15, passo.pitch + su * dt)); mosso = true; }
     if (avanti || lato) {
       passo.meta = null; segno.visible = false;
       var n = Math.max(1, Math.hypot(avanti, lato)), s = Math.sin(passo.yaw), c = Math.cos(passo.yaw);
@@ -434,6 +444,8 @@
     }
     return mosso || !!passo.meta;
   }
+  /** Leva: niente sotto la soglia (il pollice non sta mai fermo al centro), poi piano vicino al centro e svelto in fondo. */
+  function curvaLeva(v, soglia) { var a = Math.abs(v); return a <= soglia ? 0 : (v < 0 ? -1 : 1) * Math.pow((a - soglia) / (1 - soglia), 1.6); }
 
   /* ---------- disegno ---------- */
   var ultimo = 0;
@@ -661,19 +673,47 @@
       }
       if (modo !== 'dentro') return; if (/^(Arrow|Key[WASDQE])/.test(e.code)) { tasti[e.code] = true; e.preventDefault(); ridisegna(); } });
     window.addEventListener('keyup', function (e) { delete tasti[e.code]; });
-    window.addEventListener('blur', function () { tasti = {}; leva.x = leva.y = 0; });
+    window.addEventListener('blur', function () { tasti = {}; lasciaLeve(); });
 
-    var lv = $('leva'), pomo = lv.firstElementChild;
-    function muoviLeva(e) {
-      var r = lv.getBoundingClientRect(), R = r.width / 2, dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R), d = Math.hypot(dx, dy), m = Math.min(d, R - 14);
-      if (d > 0) { dx = dx / d * m; dy = dy / d * m; }
-      pomo.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-      leva.x = dx / (R - 14); leva.y = dy / (R - 14);
-      ridisegna();
+    // Due leve, come nei giochi: a sinistra si cammina, a destra ci si gira. Ognuna segue il suo dito, anche tutte e due insieme.
+    var lv = $('leva');
+    levaDestra = lv.cloneNode(true); levaDestra.id = 'leva-destra'; levaDestra.classList.add('leva--destra'); levaDestra.hidden = lv.hidden;
+    document.body.appendChild(levaDestra);
+    function attaccaLeva(el, stato) {
+      var pomo = el.firstElementChild;
+      function muovi(e) {
+        var r = el.getBoundingClientRect(); if (!r.width) return; // leva nascosta
+        var R = r.width / 2, dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R), d = Math.hypot(dx, dy), m = Math.min(d, R - 14);
+        if (d > 0) { dx = dx / d * m; dy = dy / d * m; }
+        pomo.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+        stato.x = dx / (R - 14); stato.y = dy / (R - 14);
+        ridisegna();
+      }
+      el.addEventListener('pointerdown', function (e) { stato.id = e.pointerId; try { el.setPointerCapture(e.pointerId); } catch (x) {} muovi(e); e.preventDefault(); });
+      el.addEventListener('pointermove', function (e) { if (stato.id === e.pointerId) muovi(e); });
+      function lascia(e) { if (stato.id !== e.pointerId) return; stato.id = null; stato.x = stato.y = 0; pomo.style.transform = ''; }
+      el.addEventListener('pointerup', lascia); el.addEventListener('pointercancel', lascia); el.addEventListener('lostpointercapture', lascia);
     }
-    lv.addEventListener('pointerdown', function (e) { leva.id = e.pointerId; try { lv.setPointerCapture(e.pointerId); } catch (x) {} muoviLeva(e); e.preventDefault(); });
-    lv.addEventListener('pointermove', function (e) { if (leva.id === e.pointerId) muoviLeva(e); });
-    function lasciaLeva(e) { if (leva.id !== e.pointerId) return; leva.id = null; leva.x = leva.y = 0; pomo.style.transform = ''; }
-    lv.addEventListener('pointerup', lasciaLeva); lv.addEventListener('pointercancel', lasciaLeva);
+    attaccaLeva(lv, leva); attaccaLeva(levaDestra, levaGiro);
+
+    // Con un pollice su una leva, il tocco di un altro dito su un pulsante non diventa un clic: per il
+    // telefono e' un gesto a due dita. Allora il pulsante scatta al rilascio, se il dito non si e' spostato.
+    var secondo = null, giaFatto = null;
+    document.addEventListener('pointerdown', function (e) {
+      var b = e.pointerType === 'touch' && !e.isPrimary && e.target.closest ? e.target.closest('button, a[href]') : null;
+      secondo = b ? { id: e.pointerId, b: b, x: e.clientX, y: e.clientY } : null;
+    }, true);
+    document.addEventListener('pointerup', function (e) {
+      var s = secondo; secondo = null;
+      if (!s || s.id !== e.pointerId || s.b.disabled || Math.hypot(e.clientX - s.x, e.clientY - s.y) > 12) return;
+      var sotto = document.elementFromPoint(e.clientX, e.clientY);
+      if (!sotto || !s.b.contains(sotto)) return;
+      giaFatto = { b: s.b, t: performance.now() }; s.b.click();
+    }, true);
+    document.addEventListener('pointercancel', function (e) { if (secondo && secondo.id === e.pointerId) secondo = null; }, true);
+    // Se il telefono il clic lo manda lo stesso, il pulsante non scatta due volte.
+    document.addEventListener('click', function (e) {
+      if (giaFatto && e.isTrusted && giaFatto.b.contains(e.target) && performance.now() - giaFatto.t < 700) { giaFatto = null; e.preventDefault(); e.stopPropagation(); }
+    }, true);
   }
 })();
