@@ -1,56 +1,56 @@
 {
  "slug": "appartamento-livorno-q8jje7",
  "nome": "Appartamento a Livorno",
- "mq": 120,
- "mqAnnuncio": null,
+ "mq": 132,
+ "mqAnnuncio": 168,
  "ambienti": [
   {
    "nome": "Camera 1",
-   "mq": 13.8
+   "mq": 15.3
   },
   {
    "nome": "Sala",
-   "mq": 12.5
+   "mq": 13.8
   },
   {
    "nome": "Camera 2",
-   "mq": 13.5
+   "mq": 14.9
   },
   {
    "nome": "Cucina",
-   "mq": 13.3
+   "mq": 14.6
   },
   {
    "nome": "Corridoio",
-   "mq": 8.6
+   "mq": 9.4
   },
   {
    "nome": "Bagno 1",
-   "mq": 3.6
+   "mq": 4.1
   },
   {
    "nome": "Disimpegno",
-   "mq": 2.6
+   "mq": 2.8
   },
   {
    "nome": "Bagno 2",
-   "mq": 4
+   "mq": 4.4
   },
   {
    "nome": "Ripostiglio",
-   "mq": 3.5
+   "mq": 3.8
   },
   {
    "nome": "Ingresso",
-   "mq": 6.9
+   "mq": 7.6
   },
   {
    "nome": "Camera 3",
-   "mq": 15.7
+   "mq": 17.3
   },
   {
    "nome": "Soggiorno",
-   "mq": 21.9
+   "mq": 24.2
   }
  ],
  "zona": "Livorno",
@@ -60,6 +60,6 @@
  "visibilita": "link",
  "esempio": false,
  "soloVuota": true,
- "piantina": "<svg viewBox=\"-20 -20 999 1845\" aria-hidden=\"true\" fill=\"rgba(255,255,255,0.07)\" stroke=\"currentColor\" stroke-width=\"7\" stroke-linejoin=\"round\"><polygon points=\"0,0 335,0 335,495 0,495\"/><polygon points=\"335,0 632,0 632,495 335,495\"/><polygon points=\"632,0 959,0 959,495 632,495\"/><polygon points=\"171,495 482,495 482,993 171,993\"/><polygon points=\"482,495 632,495 632,1266 482,1266\"/><polygon points=\"632,495 959,495 959,644 632,644\"/><polygon points=\"632,877 757,877 757,1122 632,1122\"/><polygon points=\"757,877 947,877 947,1122 757,1122\"/><polygon points=\"632,1122 959,1122 959,1266 632,1266\"/><polygon points=\"171,993 482,993 482,1266 171,1266\"/><polygon points=\"120,1266 476,1266 476,1805 120,1805\"/><polygon points=\"476,1266 959,1266 959,1805 476,1805\"/></svg>",
+ "piantina": "<svg viewBox=\"-20 -20 1053 1927\" aria-hidden=\"true\" fill=\"rgba(255,255,255,0.07)\" stroke=\"currentColor\" stroke-width=\"7\" stroke-linejoin=\"round\"><polygon points=\"0,0 354,0 354,518 0,518\"/><polygon points=\"354,0 667,0 667,518 354,518\"/><polygon points=\"667,0 1013,0 1013,518 773,518 773,499 685,499 685,518 667,518\"/><polygon points=\"181,518 509,518 509,1038 181,1038\"/><polygon points=\"509,518 667,518 667,1323 509,1323\"/><polygon points=\"667,518 685,518 685,499 773,499 773,518 1013,518 1013,673 969,673 667,673\"/><polygon points=\"667,917 799,917 799,1173 667,1173\"/><polygon points=\"799,917 1000,917 1000,1173 799,1173\"/><polygon points=\"667,1173 1013,1173 1013,1323 667,1323\"/><polygon points=\"181,1038 509,1038 509,1323 181,1323\"/><polygon points=\"127,1323 503,1323 503,1887 127,1887\"/><polygon points=\"503,1323 1013,1323 1013,1887 503,1887\"/></svg>",
  "aggiunta": "2026-12-04"
 }
