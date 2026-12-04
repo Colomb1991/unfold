@@ -15,24 +15,34 @@
 <meta property="og:url" content="https://colomb1991.github.io/unfold/case/esempio-80/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090F14'/%3E%3Cpath d='M18 14h22a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H18z' fill='%23F0763C' transform='rotate(-8 32 32)'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../../stile.css?v=7">
+<link rel="stylesheet" href="../../stile.css?v=8">
 </head>
 <body>
 <div class="dentro">
 <header class="testata"><a class="marchio" href="../../">Unfold</a><nav><a href="../../case/">Le case</a><a href="../../#prezzi">Prezzi</a><a href="../../#contatti">Contatti</a></nav></header>
 <main class="scheda">
-  <div class="scheda__capo">
-    <p class="occhiello">La casa in 3D</p>
-    <h1>Trilocale di esempio</h1>
-    <ul class="dati"><li>76 m² calpestabili</li><li>7 ambienti</li><li>Livorno</li><li>Esempio dimostrativo</li></ul>
-    
-  </div>
+  <section class="copertina">
+    <div class="scheda__capo">
+      <p class="occhiello">La casa in 3D</p>
+      <h1>Trilocale di esempio</h1>
+      <ul class="dati"><li>Livorno</li><li>76 m² calpestabili</li><li>7 ambienti</li><li>Esempio dimostrativo</li></ul>
+      
+      
+    </div>
+    <figure class="copertina__img"><img src="img/alto-arredata.jpg" alt="Trilocale di esempio vista dall'alto"></figure>
+  </section>
   <figure class="filmato">
     <video controls playsinline preload="metadata" poster="video/visita.jpg" src="video/visita.mp4"></video>
     <figcaption class="filmato__eti">La visita dentro casa</figcaption>
   </figure>
   <p class="sotto-confronto">Tocca il filmato: entri in casa e la giri stanza per stanza.</p>
-  <div class="giro" data-base="img/giro/" data-n="8" data-variante="arredata">
+  <section class="blocco blocco--fianco">
+    <div class="capo">
+      <p class="occhiello">La casa che gira</p>
+      <h2>Guardala <em>da ogni lato.</em></h2>
+      <p class="nota">Trascina sull'immagine per girare la casa. Tocca <strong>Vuota</strong> o <strong>Arredata</strong> per cambiarla. Sono immagini del modello 3D, non fotografie.</p>
+    </div>
+    <div class="giro" data-base="img/giro/" data-n="8" data-variante="arredata">
     <img class="giro__img" src="img/giro/arredata-0.jpg" alt="Trilocale di esempio vista dall'alto" draggable="false">
     <div class="giro__scelta" role="group" aria-label="Vuota o arredata">
       <button type="button" data-variante-scelta="vuota" aria-pressed="false">Vuota</button>
@@ -41,7 +51,7 @@
     <span class="giro__aiuto">Trascina per girarla</span>
     <div class="giro__frecce"><button type="button" data-gira="-1" aria-label="Gira a sinistra">‹</button><button type="button" data-gira="1" aria-label="Gira a destra">›</button></div>
   </div>
-  <p class="sotto-confronto">Trascina col dito per girare la casa. Tocca <strong>Vuota</strong> o <strong>Arredata</strong> per cambiarla.</p>
+  </section>
   <section class="blocco">
     <div class="capo"><p class="occhiello">Prima e dopo</p><h2>La stessa casa, <em>vuota e arredata.</em></h2></div>
     <div class="confronto">
@@ -54,13 +64,22 @@
     <p class="sotto-confronto">Trascina la linea. Sono immagini del modello 3D, non fotografie.</p>
   </section>
   <section class="blocco">
-    <div class="riquadro riquadro--forte">
-      <p class="occhiello">Per le agenzie</p>
-      <h2>Qui c'è <em>la tua agenzia.</em></h2>
-      <p class="nota">In questo punto chi guarda la casa trova il tuo nome e i pulsanti per chiamarti, scriverti su WhatsApp e aprire il tuo annuncio.</p>
+    <div class="capo"><p class="occhiello">La pianta</p><h2>Stanza <em>per stanza.</em></h2></div>
+    <div class="due due--pianta">
+      <figure class="pianta"><svg class="pianta__svg" viewBox="-20 -20 820 1020" role="img" aria-label="Pianta schematica: Camera matrimoniale 16 m², Camera singola 14 m², Bagno 8 m², Disimpegno 3 m², Alcova cucina 3,2 m², Cucina e pranzo 15 m², Soggiorno e ingresso 17 m²"><g class="pianta__stanze"><polygon points="0,0 406,0 406,386 0,386"/><polygon points="406,0 780,0 780,386 406,386"/><polygon points="0,386 306,386 306,648 0,648"/><polygon points="306,386 536,386 536,518 306,518"/><polygon points="536,386 780,386 780,518 536,518"/><polygon points="446,518 780,518 780,980 446,980"/><polygon points="306,518 446,518 446,980 0,980 0,648 306,648"/></g><g class="pianta__scritte" text-anchor="middle"><g transform="translate(203 193)"><text y="-10.8" font-size="31.4">Camera matrimoniale</text><text class="pianta__mq" y="29.2" font-size="28.7">16 m²</text></g><g transform="translate(593 193)"><text y="-10.8" font-size="31.4">Camera singola</text><text class="pianta__mq" y="29.2" font-size="28.7">14 m²</text></g><g transform="translate(153 517)"><text y="-10.8" font-size="31.4">Bagno</text><text class="pianta__mq" y="29.2" font-size="28.7">8 m²</text></g><g transform="translate(421 452)"><text y="-10.8" font-size="31.4">Disimpegno</text><text class="pianta__mq" y="29.2" font-size="28.7">3 m²</text></g><g transform="translate(658 452)"><text y="-9.2" font-size="27.3">Alcova cucina</text><text class="pianta__mq" y="25.3" font-size="24.6">3,2 m²</text></g><g transform="translate(613 749)"><text y="-10.8" font-size="31.4">Cucina e pranzo</text><text class="pianta__mq" y="29.2" font-size="28.7">15 m²</text></g><g transform="translate(223 816.3)"><text y="-10.8" font-size="31.4">Soggiorno e ingresso</text><text class="pianta__mq" y="29.2" font-size="28.7">17 m²</text></g></g></svg><figcaption>Pianta schematica ricavata dal modello 3D: non è un disegno tecnico.</figcaption></figure>
+      <div class="colonna">
+      <div class="riquadro">
+        <h3>Gli ambienti</h3>
+        <ul class="ambienti"><li><span>Camera matrimoniale</span><span>16 m²</span></li><li><span>Camera singola</span><span>14 m²</span></li><li><span>Bagno</span><span>8 m²</span></li><li><span>Disimpegno</span><span>3 m²</span></li><li><span>Alcova cucina</span><span>3,2 m²</span></li><li><span>Cucina e pranzo</span><span>15 m²</span></li><li><span>Soggiorno e ingresso</span><span>17 m²</span></li></ul>
+      </div>
+      <div class="riquadro">
+        <h3>In breve</h3>
+        <ul class="voci"><li><span>Zona</span><strong>Livorno</strong></li><li><span>Superficie calpestabile</span><strong>76 m²</strong></li><li><span>Ambienti</span><strong>7</strong></li></ul>
+      </div>
+      </div>
     </div>
   </section>
-  <section class="blocco">
+  <section class="blocco blocco--fianco">
     <div class="capo"><p class="occhiello">Le immagini</p><h2>La casa, <em>anche di sera.</em></h2></div>
     <div class="galleria"><figure><img src="img/alto-sera.jpg" alt="Trilocale di esempio: di sera" loading="lazy"><figcaption>Di sera</figcaption></figure></div>
   </section>
@@ -76,23 +95,23 @@
         </div>
       </div>
     </div>
-    <p class="nota">Dentro la visita: <strong>Vuota / Arredata</strong>, <strong>Vista 3D</strong>, <strong>Pianta</strong>, <strong>Esplora</strong> per camminare, <strong>Giorno / Sera</strong>. <a href="visita.html?variante=dopo&v=7">Aprila a tutto schermo</a>.</p>
+    <p class="nota">Dentro la visita: <strong>Vuota / Arredata</strong>, <strong>Vista 3D</strong>, <strong>Pianta</strong>, <strong>Esplora</strong> per camminare, <strong>Giorno / Sera</strong>. <a href="visita.html?variante=dopo&amp;v=8">Aprila a tutto schermo</a>.</p>
   </section>
   <section class="blocco">
-    <div class="due">
-      <div class="riquadro">
-        <h3>Gli ambienti</h3>
-        <ul class="ambienti"><li><span>Camera matrimoniale</span><span>16 m²</span></li><li><span>Camera singola</span><span>14 m²</span></li><li><span>Bagno</span><span>8 m²</span></li><li><span>Disimpegno</span><span>3 m²</span></li><li><span>Alcova cucina</span><span>3,2 m²</span></li><li><span>Cucina e pranzo</span><span>15 m²</span></li><li><span>Soggiorno e ingresso</span><span>17 m²</span></li></ul>
-        <p class="nota">Superficie calpestabile del modello: 76 m².</p>
+    <div class="due due--chi">
+    <div class="riquadro riquadro--forte">
+      <p class="occhiello">Per le agenzie</p>
+      <h2>Qui c'è <em>la tua agenzia.</em></h2>
+      <p class="nota">In questo punto chi guarda la casa trova il tuo nome e i pulsanti per chiamarti, scriverti su WhatsApp e aprire il tuo annuncio.</p>
+    </div>
+    <div class="riquadro">
+      <h3>Manda questa casa</h3>
+      <p class="nota">A chi vuoi fargliela vedere: si apre dal telefono, senza installare niente.</p>
+      <div class="fila">
+        <button class="btn btn--vetro" type="button" id="copia">Copia il link</button>
+        <a class="btn btn--vetro" id="whatsapp" target="_blank" rel="noopener noreferrer" data-testo="Trilocale di esempio: guarda la casa in 3D, vuota e arredata." href="https://wa.me/?text=Trilocale%20di%20esempio%3A%20guarda%20la%20casa%20in%203D%2C%20vuota%20e%20arredata.%20https%3A%2F%2Fcolomb1991.github.io%2Funfold%2Fcase%2Fesempio-80%2F">Manda su WhatsApp</a>
       </div>
-      <div class="riquadro">
-        <h3>Manda questa casa</h3>
-        <p class="nota">A chi vuoi fargliela vedere: si apre dal telefono, senza installare niente.</p>
-        <div class="fila">
-          <button class="btn btn--vetro" type="button" id="copia">Copia il link</button>
-          <a class="btn btn--vetro" id="whatsapp" target="_blank" rel="noopener noreferrer" href="#">Manda su WhatsApp</a>
-        </div>
-      </div>
+    </div>
     </div>
   </section>
 </main>
@@ -100,8 +119,8 @@
 <p class="piede__voci"><a href="../../case/">Le case</a><a href="../../#come">Come funziona</a><a href="../../#prezzi">Prezzi</a><a href="../../#contatti">Contatti</a></p><p>Arredo virtuale a scopo illustrativo. Le misure vanno sempre verificate sul posto.</p></footer>
 </div>
 
-<script src="../../giro.js?v=7"></script>
-<script src="../../confronto.js?v=7"></script>
-<script src="../../casa.js?v=7"></script>
+<script src="../../giro.js?v=8"></script>
+<script src="../../confronto.js?v=8"></script>
+<script src="../../casa.js?v=8"></script>
 </body>
 </html>

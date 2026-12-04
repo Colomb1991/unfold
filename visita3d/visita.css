@@ -1,0 +1,45 @@
+/* Unfold: la visita 3D leggera (sito/visita3d/visita.js). Stessi colori del sito: notte e rame. */
+@font-face { font-family: "Outfit"; src: url("../font/outfit-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url("../font/manrope-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #090F14; color: #F3EEE6; font: 15px/1.4 "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; }
+#scena { position: fixed; inset: 0; touch-action: none; cursor: grab; }
+#scena:active { cursor: grabbing; }
+#scena canvas { display: block; width: 100%; height: 100%; }
+.barra { position: fixed; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 10px; padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left)); background: linear-gradient(180deg, rgba(9, 15, 20, 0.82), rgba(9, 15, 20, 0)); pointer-events: none; }
+.barra > * { pointer-events: auto; }
+.indietro { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(9, 15, 20, 0.72); border: 1px solid rgba(255, 255, 255, 0.16); color: #F3EEE6; text-decoration: none; font: 300 30px/1 "Outfit", system-ui, sans-serif; padding-bottom: 4px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.titolo { min-width: 0; display: flex; flex-direction: column; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7); }
+.titolo strong { font: 400 18px/1.15 "Outfit", system-ui, sans-serif; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.titolo span { font-size: 13px; color: #FFC9A8; }
+.modi { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(max(18px, env(safe-area-inset-bottom)) + 4px); display: flex; padding: 5px; gap: 4px; border-radius: 999px; background: rgba(9, 15, 20, 0.78); border: 1px solid rgba(255, 255, 255, 0.16); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45); }
+.modi button { appearance: none; border: 0; border-radius: 999px; min-height: 46px; padding: 0 22px; background: transparent; color: #F3EEE6; font: 500 16px/1 "Outfit", system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+.modi button[aria-pressed="true"] { background: linear-gradient(95deg, #FFA26F, #F0763C 70%); color: #1b0d05; }
+.aiuto { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(max(18px, env(safe-area-inset-bottom)) + 70px); margin: 0; padding: 7px 14px; max-width: calc(100vw - 24px); border-radius: 999px; background: rgba(9, 15, 20, 0.6); color: #F3EEE6; font-size: 13px; text-align: center; pointer-events: none; transition: opacity 0.6s; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.aiuto.via { opacity: 0; }
+@media (max-width: 759px) { .aiuto.su { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 204px); } }
+.stanze { position: fixed; left: 0; right: 0; top: calc(max(10px, env(safe-area-inset-top)) + 58px); display: flex; gap: 8px; padding: 4px max(12px, env(safe-area-inset-left)); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.stanze::-webkit-scrollbar { display: none; }
+.stanze[hidden] { display: none; }
+.stanze button { flex: none; appearance: none; min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(9, 15, 20, 0.66); color: #F3EEE6; font: 500 14px/1 "Manrope", system-ui, sans-serif; cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.stanze button[aria-current="true"] { border-color: #F0763C; color: #FFC9A8; }
+.leva { position: fixed; left: max(18px, env(safe-area-inset-left)); bottom: calc(max(18px, env(safe-area-inset-bottom)) + 76px); width: 112px; height: 112px; border-radius: 50%; background: rgba(9, 15, 20, 0.42); border: 1px solid rgba(255, 255, 255, 0.22); touch-action: none; }
+.leva[hidden] { display: none; }
+.leva i { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(240, 118, 60, 0.85); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4); }
+.attesa { position: fixed; inset: 0; display: grid; place-items: center; background: #090F14; text-align: center; padding: 24px; transition: opacity 0.5s; z-index: 5; }
+.attesa.via { opacity: 0; pointer-events: none; }
+.attesa strong { font: 200 44px/1 "Outfit", system-ui, sans-serif; letter-spacing: -0.03em; }
+.attesa p { margin: 14px 0 16px; color: #A9B8BF; }
+.attesa a { color: #FFA26F; }
+.riga { width: min(240px, 60vw); height: 3px; margin: 0 auto; border-radius: 3px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.riga i { display: block; height: 100%; width: 4%; background: linear-gradient(95deg, #FFA26F, #F0763C); transition: width 0.25s; }
+button, a { touch-action: manipulation; }
+@media (min-width: 760px) { .titolo strong { font-size: 21px; } }
+/* La leva serve a chi tocca lo schermo: col mouse ci sono clic e frecce. */
+@media (hover: hover) and (pointer: fine) { .leva { display: none; } }
+/* Telefono girato: poco spazio in altezza, la leva scende accanto ai pulsanti. */
+@media (max-height: 500px) {
+  .leva { bottom: max(12px, env(safe-area-inset-bottom)); width: 100px; height: 100px; }
+  .aiuto, .aiuto.su { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 66px); }
+  .stanze { top: calc(max(6px, env(safe-area-inset-top)) + 52px); }
+}

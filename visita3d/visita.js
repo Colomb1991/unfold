@@ -1,0 +1,524 @@
+/* Unfold: la visita 3D leggera. La casa arriva gia' costruita (entra.json + entra.bin, scritti da
+   strumenti/visita-leggera.js): qui ci sono solo il disegno e i comandi.
+   Dall'alto: un dito ruota, due dita avvicinano e spostano. Dentro: si trascina per guardarsi
+   intorno, si tocca il pavimento (o si usa la leva, o le frecce) per camminare. */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var attesa = $('attesa'), stato = $('stato'), avanza = $('avanza');
+
+  function fallito(testo) {
+    stato.innerHTML = '';
+    stato.appendChild(document.createTextNode(testo + ' '));
+    var a = document.createElement('a'); a.href = './'; a.textContent = 'Torna alla pagina della casa';
+    stato.appendChild(a);
+    avanza.parentNode.style.display = 'none';
+    attesa.classList.remove('via');
+  }
+  window.addEventListener('error', function (e) { if (!pronto) fallito('La visita non si è aperta (' + (e.message || 'errore') + ').'); });
+  window.addEventListener('unhandledrejection', function (e) { if (!pronto) fallito('La visita non si è aperta (' + ((e.reason && e.reason.message) || 'errore') + ').'); });
+  var pronto = false;
+  if (!window.THREE) return fallito('La visita non si è caricata.');
+  var T = window.THREE;
+
+  /* ---------- scaricare ---------- */
+  function scarica(url, da, a) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('manca ' + url);
+      var totale = +r.headers.get('content-length') || 0;
+      if (!r.body || !r.body.getReader || !totale) return r.arrayBuffer();
+      var lettore = r.body.getReader(), pezzi = [], letti = 0;
+      function avanti() {
+        return lettore.read().then(function (x) {
+          if (x.done) { var tutto = new Uint8Array(letti), o = 0; pezzi.forEach(function (p) { tutto.set(p, o); o += p.length; }); return tutto.buffer; }
+          pezzi.push(x.value); letti += x.value.length;
+          avanza.style.width = Math.round(da + (a - da) * Math.min(1, letti / totale)) + '%';
+          return avanti();
+        });
+      }
+      return avanti();
+    });
+  }
+
+  /* ---------- texture dei pavimenti, ridisegnate dalla finitura ---------- */
+  function rgb(hex) { var n = parseInt(String(hex).replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function caso(seme) { var s = seme >>> 0; return function () { s = (s + 0x6D2B79F5) >>> 0; var t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  var texFatte = {};
+  function texFinitura(f, anis) {
+    var chiave = JSON.stringify(f);
+    if (texFatte[chiave]) return texFatte[chiave];
+    var S = 512, N = 8, c = document.createElement('canvas'); c.width = c.height = S;
+    var x = c.getContext('2d'), a = rgb(f.chiaro), b = rgb(f.scuro), r = caso(chiave.length * 7919 + a[0] * 31 + b[2]);
+    var mix = function (t, k) { k = k || 1; return 'rgb(' + Math.round((a[0] + (b[0] - a[0]) * t) * k) + ',' + Math.round((a[1] + (b[1] - a[1]) * t) * k) + ',' + Math.round((a[2] + (b[2] - a[2]) * t) * k) + ')'; };
+    var p = S / N, i, j;
+    if (f.tipo === 'legno') {
+      // Otto doghe affiancate, due per ripetizione nel senso della lunghezza, giunti sfalsati.
+      for (i = 0; i < N; i++) {
+        var sfalso = Math.floor(r() * S / 2);
+        for (j = -1; j < 2; j++) { x.fillStyle = mix(r()); x.fillRect(i * p, j * S / 2 + sfalso, p, S / 2); x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(i * p, j * S / 2 + sfalso, p, 1.2); }
+        for (j = 0; j < 26; j++) { x.fillStyle = 'rgba(' + (r() < .5 ? '0,0,0' : '255,255,255') + ',' + (0.02 + r() * 0.035) + ')'; x.fillRect(i * p + r() * p, 0, 0.6 + r() * 1.4, S); }
+        x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(i * p, 0, 1, S);
+      }
+    } else {
+      var graniglia = /graniglia/.test(f.finitura || '');
+      for (i = 0; i < N; i++) for (j = 0; j < N; j++) {
+        // Due toni: una scacchiera appena mossa per le piastrelle, toni vicini per la graniglia.
+        var t = graniglia ? 0.35 + r() * 0.3 : ((i + j) % 2 ? 0.7 : 0.26) + (r() - 0.5) * 0.24;
+        x.fillStyle = mix(Math.max(0, Math.min(1, t))); x.fillRect(i * p, j * p, p, p);
+      }
+      if (graniglia) {
+        for (i = 0; i < 9000; i++) {
+          var q = r(), d = 0.6 + r() * 1.9;
+          x.fillStyle = q < 0.4 ? 'rgba(255,250,242,' + (0.18 + r() * 0.3) + ')' : q < 0.75 ? 'rgba(40,32,26,' + (0.12 + r() * 0.22) + ')' : 'rgba(150,96,70,' + (0.15 + r() * 0.25) + ')';
+          x.beginPath(); x.arc(r() * S, r() * S, d, 0, 6.2832); x.fill();
+        }
+      }
+      x.fillStyle = graniglia ? 'rgba(60,50,42,.20)' : 'rgba(70,58,48,.30)';
+      for (i = 0; i < N; i++) { x.fillRect(i * p, 0, 1.3, S); x.fillRect(0, i * p, S, 1.3); }
+    }
+    var tex = new T.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.encoding = T.sRGBEncoding; tex.anisotropy = anis;
+    texFatte[chiave] = tex;
+    return tex;
+  }
+  function texImmagine(d, anis, ridisegna) {
+    var tex = new T.Texture(), img = new Image();
+    img.onload = function () { tex.image = img; tex.needsUpdate = true; ridisegna(); };
+    img.src = 'data:image/png;base64,' + d.png;
+    tex.wrapS = d.avvolgi[0] ? T.RepeatWrapping : T.ClampToEdgeWrapping; tex.wrapT = d.avvolgi[1] ? T.RepeatWrapping : T.ClampToEdgeWrapping;
+    tex.repeat.set(d.ripeti[0], d.ripeti[1]); tex.offset.set(d.sposta[0], d.sposta[1]); tex.flipY = d.gira; tex.anisotropy = anis;
+    if (d.srgb) tex.encoding = T.sRGBEncoding;
+    return tex;
+  }
+
+  /* ---------- avvio ---------- */
+  var dati, renderer, scena, cam, taglio, sole, lume, cielo;
+  var soffitti = [], tappi = [], pavimenti = [];
+  var modo = 'alto', sporco = true, inMoto = false;
+  var orbita = { yaw: 0.6, pitch: 0.95, dist: 20, bersaglio: null, toccata: false };
+  var passo = { x: 0, z: 0, yaw: 0, pitch: -0.14, meta: null, fermoDa: 0, stanza: '' };
+  var tasti = {}, leva = { x: 0, y: 0, id: null }, segno;
+
+  Promise.all([fetch('entra.json').then(function (r) { if (!r.ok) throw new Error('manca entra.json'); return r.json(); }), scarica('entra.bin', 6, 88)])
+    .then(function (v) { dati = v[0]; stato.textContent = 'Preparo le stanze…'; avanza.style.width = '92%'; return new Promise(function (ok) { setTimeout(function () { ok(v[1]); }, 30); }); })
+    .then(costruisci)
+    .catch(function (e) { fallito('La visita non si è aperta (' + (e && e.message ? e.message : 'errore') + ').'); });
+
+  function costruisci(buf) {
+    try { renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); }
+    catch (e) { return fallito('Questo dispositivo non riesce a mostrare il 3D.'); }
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(dpr);
+    renderer.outputEncoding = T.sRGBEncoding;
+    renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+    renderer.localClippingEnabled = true;
+    $('scena').appendChild(renderer.domElement);
+    renderer.domElement.addEventListener('webglcontextlost', function (e) { e.preventDefault(); pronto = false; fallito('La visita si è interrotta: ricarica la pagina.'); });
+    // Il telefono puo' togliere la grafica a una pagina che non si vede (si passa a WhatsApp) e poi ridargliela:
+    // three rifa' da se' il suo stato, qui si toglie l'avviso e si ridisegna da dove si era.
+    renderer.domElement.addEventListener('webglcontextrestored', function () { pronto = true; avanza.parentNode.style.display = ''; attesa.classList.add('via'); renderer.shadowMap.needsUpdate = true; ridisegna(); });
+    var anis = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+
+    scena = new T.Scene(); scena.background = new T.Color(0x0d151b);
+    taglio = new T.Plane(new T.Vector3(0, -1, 0), 1.3);
+    var mn = dati.ingombro.min, mx = dati.ingombro.max;
+    var centro = new T.Vector3((mn[0] + mx[0]) / 2, 0, (mn[2] + mx[2]) / 2), raggio = Math.hypot(mx[0] - mn[0], mx[2] - mn[2]) / 2;
+    orbita.bersaglio = centro.clone(); orbita.bersaglio.y = 0.5;
+
+    var mats = dati.materiali.map(function (d) {
+      var m = new T.MeshStandardMaterial({ roughness: d.r, metalness: d.m });
+      m.color.setRGB(d.c[0], d.c[1], d.c[2]);
+      if (d.m > 0.5) { m.metalness = 0.15; m.roughness = Math.min(d.r, 0.4); m.color.lerp(new T.Color(0.8, 0.8, 0.8), 0.55); } // senza un ambiente riflesso il metallo verrebbe nero
+      if (d.t) { m.transparent = true; m.opacity = d.o; m.depthWrite = false; }
+      m.side = d.s === 2 ? T.DoubleSide : d.s === 1 ? T.BackSide : T.FrontSide;
+      if (d.e) { m.emissive.setRGB(d.e[0], d.e[1], d.e[2]); m.emissiveIntensity = Math.min(d.e[3], 1.2); }
+      if (d.p) { m.polygonOffset = true; m.polygonOffsetFactor = d.p[0]; m.polygonOffsetUnits = d.p[1]; }
+      if (d.f) { m.map = texFinitura(d.f, anis); m.color.setRGB(1, 1, 1); m.roughness = Math.max(d.r, 0.55); }
+      else if (d.x >= 0 && dati.texture[d.x]) m.map = texImmagine(dati.texture[d.x], anis, ridisegna);
+      m.clippingPlanes = [taglio]; m.clipShadows = true;
+      return m;
+    });
+    var matTappo = new T.MeshBasicMaterial({ color: 0x5d5852, side: T.BackSide, clippingPlanes: [taglio], polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+
+    dati.gruppi.forEach(function (g) {
+      var q = new Uint16Array(buf, g.p, g.nv * 3), pos = new Float32Array(g.nv * 3), i;
+      for (i = 0; i < pos.length; i++) pos[i] = g.min[i % 3] + q[i] * g.sc[i % 3];
+      var geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.BufferAttribute(pos, 3));
+      geo.setAttribute('normal', new T.BufferAttribute(new Int8Array(buf, g.n, g.nv * 3), 3, true));
+      if (g.u >= 0) geo.setAttribute('uv', new T.BufferAttribute(new Float32Array(buf, g.u, g.nv * 2), 2));
+      geo.setIndex(new T.BufferAttribute(g.i32 ? new Uint32Array(buf, g.i, g.ni) : new Uint16Array(buf, g.i, g.ni), 1));
+      var mat = mats[g.m], mesh = new T.Mesh(geo, mat);
+      mesh.matrixAutoUpdate = false;
+      mesh.castShadow = !mat.transparent && g.c !== 'pavimento' && g.c !== 'lampada' && g.c !== 'dispositivo';
+      mesh.receiveShadow = !mat.transparent;
+      if (g.c === 'soffitto' || g.c === 'lampada') soffitti.push(mesh);
+      if (g.c === 'pavimento') pavimenti.push(mesh);
+      if (mat.transparent) mesh.renderOrder = 2;
+      scena.add(mesh);
+      if (g.c === 'muro') { var tappo = new T.Mesh(geo, matTappo); tappo.matrixAutoUpdate = false; tappi.push(tappo); scena.add(tappo); }
+    });
+
+    // Luce: cielo morbido ovunque, sole da sud-ovest con una sola mappa d'ombra, e un lume che
+    // segue chi cammina per dare rilievo alle pareti vicine.
+    cielo = new T.HemisphereLight(0xfff6ea, 0x857a70, 0.62); scena.add(cielo);
+    sole = new T.DirectionalLight(0xfff0dc, 1.35);
+    sole.position.set(centro.x - raggio * 0.55, raggio * 1.25, centro.z + raggio * 0.75); sole.target.position.copy(centro);
+    sole.castShadow = true; sole.shadow.mapSize.set(2048, 2048); sole.shadow.bias = -0.0004; sole.shadow.normalBias = 0.03;
+    var oc = sole.shadow.camera; oc.left = -raggio * 1.05; oc.right = raggio * 1.05; oc.top = raggio * 1.05; oc.bottom = -raggio * 1.05; oc.near = 0.5; oc.far = raggio * 4; oc.updateProjectionMatrix();
+    scena.add(sole); scena.add(sole.target);
+    lume = new T.PointLight(0xffe9d2, 0, 13, 1.25); scena.add(lume);
+    // Due luci deboli di taglio, senza ombra: senza di loro tutte le pareti avrebbero lo stesso
+    // tono e gli angoli delle stanze non si leggerebbero.
+    var lato1 = new T.DirectionalLight(0xdfe9ff, 0.42); lato1.position.set(1, 0.35, -0.6); scena.add(lato1);
+    var lato2 = new T.DirectionalLight(0xffe2c4, 0.22); lato2.position.set(-0.7, 0.25, -1); scena.add(lato2);
+
+    segno = new T.Mesh(new T.RingGeometry(0.16, 0.22, 32), new T.MeshBasicMaterial({ color: 0xF0763C, transparent: true, opacity: 0.9, depthTest: false }));
+    segno.rotation.x = -Math.PI / 2; segno.visible = false; segno.renderOrder = 5; scena.add(segno);
+
+    cam = new T.PerspectiveCamera(38, 1, 0.08, 200); cam.rotation.order = 'YXZ';
+    var ing = dati.stanze.filter(function (s) { return s.id === dati.ingresso; })[0] || dati.stanze[0];
+    if (dati.partenza) { passo.x = dati.partenza.x; passo.z = dati.partenza.z; passo.yaw = dati.partenza.yaw; }
+    else { passo.x = ing.centro[0]; passo.z = ing.centro[1]; passo.yaw = libero(passo.x, passo.z, Math.atan2(-(centro.x - passo.x), -(centro.z - passo.z))); }
+
+    // Sui telefoni in piedi la casa si mette per il lungo.
+    orbita.yaw = (mx[2] - mn[2] > mx[0] - mn[0]) === (window.innerHeight > window.innerWidth) ? 0.5 : 0.5 + Math.PI / 2;
+
+    var nav = $('stanze');
+    dati.stanze.forEach(function (s) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = s.nome; b.dataset.id = s.id;
+      b.onclick = function () { vaiIn(s); };
+      nav.appendChild(b);
+    });
+
+    window.__visita = { passo: passo, orbita: orbita, cam: cam, dati: dati, scena: scena, ridisegna: ridisegna, libero: libero };
+    comandi();
+    misura(); inquadra();
+    var chiesto = new URLSearchParams(location.search), stanzaChiesta = dati.stanze.filter(function (s) { return s.id === chiesto.get('stanza'); })[0];
+    metti(chiesto.get('vista') === 'dentro' || stanzaChiesta ? 'dentro' : 'alto');
+    if (stanzaChiesta) vaiIn(stanzaChiesta);
+    // ?da=x,z,gradi apre la visita in un punto preciso (metri, gradi dal nord del modello): per mandare una vista
+    var da = (chiesto.get('da') || '').split(',').map(Number);
+    if (da.length >= 2 && isFinite(da[0]) && isFinite(da[1])) { metti('dentro'); passo.x = da[0]; passo.z = da[1]; urti(passo); if (isFinite(da[2])) passo.yaw = da[2] * Math.PI / 180; passo.pitch = -0.06; dove(); }
+    else if (chiesto.get('guarda') && isFinite(chiesto.get('guarda'))) { passo.yaw = Number(chiesto.get('guarda')) * Math.PI / 180; }
+    renderer.shadowMap.needsUpdate = true;
+    disegna();
+    pronto = true;
+    avanza.style.width = '100%';
+    setTimeout(function () { attesa.classList.add('via'); }, 150);
+    window.addEventListener('resize', ridimensiona);
+    window.addEventListener('orientationchange', function () { setTimeout(ridimensiona, 250); });
+  }
+
+  /* ---------- viste ---------- */
+  function misura() {
+    var w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h, false); cam.aspect = w / h; if (modo === 'dentro') cam.fov = fovDentro(); cam.updateProjectionMatrix();
+  }
+  /** Lo schermo ha cambiato misura (telefono girato, barra del browser che sparisce): dentro casa la visuale resta quella. */
+  function ridimensiona() { misura(); if (modo === 'alto' && !orbita.toccata) inquadra(); ridisegna(); }
+  function posaOrbita() {
+    var o = orbita, c = Math.cos(o.pitch);
+    cam.position.set(o.bersaglio.x + Math.sin(o.yaw) * c * o.dist, o.bersaglio.y + Math.sin(o.pitch) * o.dist, o.bersaglio.z + Math.cos(o.yaw) * c * o.dist);
+    cam.rotation.order = 'YXZ'; cam.lookAt(o.bersaglio);
+  }
+  /** Avvicina o allontana finche' la casa riempie lo schermo, lasciando posto ai comandi. */
+  function inquadra() {
+    var v = new T.Vector3(), k, i, sagoma = [];
+    dati.muri.forEach(function (m) {
+      var dx = m[2] - m[0], dz = m[3] - m[1], l = Math.hypot(dx, dz) || 1, ux = dx / l * m[4], uz = dz / l * m[4];
+      [[m[0] - ux - uz, m[1] - uz + ux], [m[0] - ux + uz, m[1] - uz - ux], [m[2] + ux - uz, m[3] + uz + ux], [m[2] + ux + uz, m[3] + uz - ux]].forEach(function (q) { sagoma.push([q[0], 0, q[1]], [q[0], 1.3, q[1]]); });
+    });
+    cam.fov = 38; cam.updateProjectionMatrix();
+    for (k = 0; k < 6; k++) {
+      posaOrbita(); cam.updateMatrixWorld(true);
+      var mass = 0;
+      for (i = 0; i < sagoma.length; i++) {
+        v.set(sagoma[i][0], sagoma[i][1], sagoma[i][2]).project(cam);
+        mass = Math.max(mass, Math.abs(v.x) / 0.93, Math.abs(v.y - 0.02) / 0.74);
+      }
+      orbita.dist *= mass;
+    }
+  }
+  function metti(nuovo) {
+    modo = nuovo;
+    var alto = modo === 'alto';
+    taglio.constant = alto ? 1.3 : 1000;
+    soffitti.forEach(function (m) { m.visible = !alto; });
+    tappi.forEach(function (m) { m.visible = alto; });
+    cielo.intensity = alto ? 0.62 : 0.34; sole.intensity = alto ? 1.35 : 2.4; lume.intensity = alto ? 0 : 1.25;
+    if (alto && !orbita.toccata) inquadra();
+    cam.fov = alto ? 38 : fovDentro(); cam.near = alto ? 0.3 : 0.06; cam.updateProjectionMatrix();
+    $('alto').setAttribute('aria-pressed', alto); $('dentro').setAttribute('aria-pressed', !alto);
+    $('stanze').hidden = alto; $('leva').hidden = alto;
+    segno.visible = false; passo.meta = null;
+    var a = $('aiuto'), tocco = matchMedia('(pointer: coarse)').matches;
+    a.textContent = alto ? (tocco ? 'Un dito ruota la casa · due dita la avvicinano' : 'Trascina per ruotare · rotella per avvicinare')
+      : (tocco ? 'Trascina per guardarti intorno · tocca il pavimento per camminare' : 'Trascina per guardarti intorno · clic sul pavimento o frecce per camminare');
+    a.classList.toggle('su', !alto); a.classList.remove('via'); clearTimeout(metti.t); metti.t = setTimeout(function () { a.classList.add('via'); }, 6500);
+    if (alto) $('dove').textContent = 'Vista dall\'alto'; else dove();
+    renderer.shadowMap.needsUpdate = true;
+    ridisegna();
+  }
+  /** Dentro casa: in orizzontale si devono vedere circa 60 gradi, anche col telefono in piedi. */
+  function fovDentro() {
+    var v = 2 * Math.atan(Math.tan(31 * Math.PI / 180) / cam.aspect) * 180 / Math.PI;
+    return Math.max(62, Math.min(98, v));
+  }
+  function stanzaDi(x, z) {
+    for (var k = 0; k < dati.stanze.length; k++) {
+      var p = dati.stanze[k].poligono, dentro = false;
+      for (var i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) dentro = !dentro;
+      if (dentro) return dati.stanze[k];
+    }
+    return null;
+  }
+  function dove() {
+    var s = stanzaDi(passo.x, passo.z), id = s ? s.id : '';
+    if (id === passo.stanza && $('dove').textContent !== 'Vista dall\'alto') return;
+    passo.stanza = id;
+    $('dove').textContent = s ? s.nome : 'In casa';
+    var b = $('stanze').children;
+    for (var i = 0; i < b.length; i++) { var qui = b[i].dataset.id === id; b[i].setAttribute('aria-current', qui); if (qui && b[i].scrollIntoView) b[i].scrollIntoView({ block: 'nearest', inline: 'center', behavior: pronto ? 'smooth' : 'auto' }); }
+  }
+  function vaiIn(s) {
+    var da = [passo.x, passo.z];
+    var v = vistaStanza(s);
+    passo.x = v.x; passo.z = v.z; passo.yaw = v.yaw; passo.meta = null; segno.visible = false;
+    urti(passo);
+    passo.pitch = -0.1;
+    dove(); ridisegna();
+  }
+
+  /** Il punto da cui una stanza si vede meglio: quello da cui si vede l'angolo libero piu' lontano, come si fotografa
+      una stanza (da un angolo verso l'altro; un bagno stretto dalla porta, per il lungo). Lontano da sanitari e da ante
+      aperte che coprirebbero la vista. */
+  function vistaStanza(s) {
+    var c = s.centro, p = s.poligono, meglio = null, i, j, k, x, z, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (i = 0; i < p.length; i++) { x0 = Math.min(x0, p[i][0]); x1 = Math.max(x1, p[i][0]); z0 = Math.min(z0, p[i][1]); z1 = Math.max(z1, p[i][1]); }
+    var vicini = dati.muri.filter(function (m) { return Math.max(m[0], m[2]) > x0 - 0.6 && Math.min(m[0], m[2]) < x1 + 0.6 && Math.max(m[1], m[3]) > z0 - 0.6 && Math.min(m[1], m[3]) < z1 + 0.6; });
+    var ante = dati.ante || [], cose = dati.ingombri || [];
+    var rett = function (r, x, z) { return Math.hypot(Math.max(r[0] - x, 0, x - r[2]), Math.max(r[1] - z, 0, z - r[3])); };
+    // gli angoli della stanza, tirati di 60 cm verso il centro: sono i punti da vedere
+    var mete = p.map(function (q) { var l = Math.hypot(c[0] - q[0], c[1] - q[1]) || 1, t = Math.min(0.6, l) / l; return [q[0] + (c[0] - q[0]) * t, q[1] + (c[1] - q[1]) * t]; });
+    for (x = x0 + 0.05; x < x1; x += 0.15) {
+      for (z = z0 + 0.05; z < z1; z += 0.15) {
+        var qui = stanzaDi(x, z);
+        if (!qui || qui.id !== s.id || aiMuri(x, z, vicini) < 0.22) continue;
+        for (j = 0; j < cose.length && rett(cose[j], x, z) >= 0.22; j++);
+        if (j < cose.length) continue;
+        for (j = 0; j < ante.length && rett(ante[j], x, z) >= 0.3; j++); // ne' dentro ne' a ridosso di un'anta aperta
+        if (j < ante.length) continue;
+        var lontano = 0, verso = null;
+        for (k = 0; k < mete.length; k++) {
+          var L = Math.hypot(mete[k][0] - x, mete[k][1] - z), dir = Math.atan2(-(mete[k][0] - x), -(mete[k][1] - z));
+          if (L > lontano && strada(x, z, dir, vicini, L) >= L - 0.1) { lontano = L; verso = dir; }
+        }
+        if (verso === null) continue;
+        var yaw = verso, dc = Math.hypot(c[0] - x, c[1] - z);
+        if (dc > 0.3) yaw = verso + angolo(Math.atan2(-(c[0] - x), -(c[1] - z)) - verso) / 2; // un po' verso il centro: si vede piu' stanza
+        var punti = lontano;
+        for (j = 0; j < ante.length; j++) {
+          var r = ante[j], vx = (r[0] + r[2]) / 2 - x, vz = (r[1] + r[3]) / 2 - z;
+          if (rett(r, x, z) < 1 && Math.abs(angolo(Math.atan2(-vx, -vz) - yaw)) < 0.6) { punti -= 5; break; } // anta davanti al naso
+        }
+        if (!meglio || punti > meglio.punti) meglio = { x: x, z: z, yaw: yaw, punti: punti };
+      }
+    }
+    return meglio || { x: c[0], z: c[1], yaw: libero(c[0], c[1]) };
+  }
+  function angolo(a) { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }
+  /** Il muro e' un rettangolo pieno lungo il suo asse, con le teste dritte come gli stipiti veri:
+      s corre lungo il muro, t di traverso. Restituisce il punto del muro piu' vicino a (x, z).
+      (Prima era una capsula: le teste tonde, larghe quanto mezzo muro, chiudevano i passaggi
+      da 80 cm nei muri da 43, come le due entrate della cucina.) */
+  function vicinoMuro(m, x, z) {
+    var dx = m[2] - m[0], dz = m[3] - m[1], L = Math.hypot(dx, dz) || 1e-9, ux = dx / L, uz = dz / L;
+    var s = (x - m[0]) * ux + (z - m[1]) * uz, t = (z - m[1]) * ux - (x - m[0]) * uz;
+    var sc = Math.max(0, Math.min(L, s)), tc = Math.max(-m[4], Math.min(m[4], t));
+    return { x: m[0] + ux * sc - uz * tc, z: m[1] + uz * sc + ux * tc, s: s, t: t, L: L, ux: ux, uz: uz };
+  }
+  /** Quanto manca alla faccia del muro piu' vicino (negativo se il punto e' dentro un muro). */
+  function aiMuri(x, z, lista) {
+    var meno = 1e9, i, m, q;
+    lista = lista || dati.muri;
+    for (i = 0; i < lista.length; i++) {
+      m = lista[i]; q = vicinoMuro(m, x, z);
+      if (Math.abs(q.t) <= m[4] && q.s >= 0 && q.s <= q.L) meno = Math.min(meno, -Math.min(m[4] - Math.abs(q.t), q.s, q.L - q.s));
+      else meno = Math.min(meno, Math.hypot(x - q.x, z - q.z));
+    }
+    return meno;
+  }
+  /** Quanta strada libera c'e' guardando nella direzione a (fino a fin metri). */
+  function strada(x, z, a, lista, fin) {
+    fin = fin || 14;
+    for (var d = 0.06; d < fin; d += 0.06) if (aiMuri(x - Math.sin(a) * d, z - Math.cos(a) * d, lista) < 0.02) return d;
+    return fin;
+  }
+
+  /** La direzione con piu' strada libera davanti: si parte e si arriva guardando la casa, non un muro. */
+  function libero(x, z, preferita) {
+    var meglio = 0, quale = preferita || 0, k, a, d;
+    for (k = 0; k < 24; k++) {
+      a = k * Math.PI / 12;
+      d = strada(x, z, a) + (preferita === undefined ? 0 : Math.cos(a - preferita) * 0.4); // a parita' vince la direzione gia' scelta
+      if (d > meglio) { meglio = d; quale = a; }
+    }
+    return quale;
+  }
+
+  /* ---------- camminare ---------- */
+  var RAGGIO = 0.2, RAGGIO_ANTA = 0.1;
+  /** Spinge fuori dal rettangolo m = [x0, z0, x1, z1] chi gli sta a meno di r; chi e' dentro esce dal lato piu' vicino. */
+  function scosta(p, m, r) {
+    var cx = Math.max(m[0], Math.min(m[2], p.x)), cz = Math.max(m[1], Math.min(m[3], p.z)), d = Math.hypot(p.x - cx, p.z - cz);
+    if (d < r && d > 1e-5) { p.x += (p.x - cx) / d * (r - d); p.z += (p.z - cz) / d * (r - d); return; }
+    if (d > 1e-5) return;
+    var e = [p.x - m[0], m[2] - p.x, p.z - m[1], m[3] - p.z], k = e.indexOf(Math.min.apply(null, e));
+    if (k === 0) p.x = m[0] - r; else if (k === 1) p.x = m[2] + r; else if (k === 2) p.z = m[1] - r; else p.z = m[3] + r;
+  }
+  /** (x, z) cade dentro uno dei rettangoli [x0, z0, x1, z1] della lista? */
+  function dentro(lista, x, z) {
+    for (var i = 0; i < lista.length; i++) if (x > lista[i][0] && x < lista[i][2] && z > lista[i][1] && z < lista[i][3]) return true;
+    return false;
+  }
+  function urti(p) {
+    var giro, i, m, q, e, k, lato, spinta, d, ante = dati.ante || [];
+    for (giro = 0; giro < 3; giro++) {
+      for (i = 0; i < dati.muri.length; i++) {
+        m = dati.muri[i]; q = vicinoMuro(m, p.x, p.z); d = Math.hypot(p.x - q.x, p.z - q.z);
+        if (d > 1e-5) { if (d < RAGGIO) { p.x += (p.x - q.x) / d * (RAGGIO - d); p.z += (p.z - q.z) / d * (RAGGIO - d); } continue; }
+        // Dentro il muro (o sul bordo): si esce dalla faccia piu' vicina, di lato o dalla testa.
+        e = [m[4] - Math.abs(q.t), q.s, q.L - q.s]; k = e.indexOf(Math.min.apply(null, e)); spinta = e[k] + RAGGIO;
+        if (k === 0) { lato = q.t >= 0 ? 1 : -1; p.x -= q.uz * lato * spinta; p.z += q.ux * lato * spinta; }
+        else if (k === 1) { p.x -= q.ux * spinta; p.z -= q.uz * spinta; }
+        else { p.x += q.ux * spinta; p.z += q.uz * spinta; }
+      }
+      for (i = 0; i < dati.ingombri.length; i++) scosta(p, dati.ingombri[i], RAGGIO);
+      // Le ante aperte non si attraversano. Raggio piu' piccolo: l'anta sta di fianco al passaggio e la porta resta comoda.
+      for (i = 0; i < ante.length; i++) scosta(p, ante[i], RAGGIO_ANTA);
+    }
+  }
+  function cammina(dt) {
+    var avanti = (tasti.ArrowUp || tasti.KeyW ? 1 : 0) - (tasti.ArrowDown || tasti.KeyS ? 1 : 0) - leva.y;
+    var lato = (tasti.KeyD ? 1 : 0) - (tasti.KeyA ? 1 : 0) + leva.x;
+    var gira = (tasti.ArrowLeft || tasti.KeyQ ? 1 : 0) - (tasti.ArrowRight || tasti.KeyE ? 1 : 0);
+    var mosso = false, vel = 1.7, px = passo.x, pz = passo.z;
+    if (gira) { passo.yaw += gira * 1.6 * dt; mosso = true; }
+    if (avanti || lato) {
+      passo.meta = null; segno.visible = false;
+      var n = Math.max(1, Math.hypot(avanti, lato)), s = Math.sin(passo.yaw), c = Math.cos(passo.yaw);
+      passo.x += (-s * avanti + c * lato) / n * vel * dt; passo.z += (-c * avanti - s * lato) / n * vel * dt;
+      mosso = true;
+    } else if (passo.meta) {
+      var dx = passo.meta.x - passo.x, dz = passo.meta.z - passo.z, d = Math.hypot(dx, dz);
+      if (d < 0.12) { passo.meta = null; segno.visible = false; }
+      else { var st = Math.min(d, vel * 1.15 * dt); passo.x += dx / d * st; passo.z += dz / d * st; mosso = true; }
+    }
+    if (mosso) {
+      urti(passo);
+      if (passo.meta) { // contro un muro non si insiste
+        if (Math.hypot(passo.x - px, passo.z - pz) < vel * dt * 0.15) { passo.fermoDa += dt; if (passo.fermoDa > 0.35) { passo.meta = null; segno.visible = false; } } else passo.fermoDa = 0;
+      }
+      dove();
+    }
+    return mosso || !!passo.meta;
+  }
+
+  /* ---------- disegno ---------- */
+  var ultimo = 0;
+  function ridisegna() { sporco = true; if (!inMoto) { inMoto = true; requestAnimationFrame(giro); } }
+  function giro(ora) {
+    var dt = Math.min(0.05, ultimo ? (ora - ultimo) / 1000 : 0.016); ultimo = ora;
+    var ancora = false;
+    if (modo === 'dentro') ancora = cammina(dt);
+    if (sporco || ancora) { sporco = false; disegna(); }
+    if (ancora) requestAnimationFrame(giro); else { inMoto = false; ultimo = 0; }
+  }
+  function disegna() {
+    if (modo === 'alto') posaOrbita();
+    else { cam.position.set(passo.x, 1.58, passo.z); cam.rotation.set(passo.pitch, passo.yaw, 0, 'YXZ'); lume.position.set(passo.x, 1.9, passo.z); }
+    renderer.render(scena, cam);
+  }
+
+  /* ---------- comandi ---------- */
+  function comandi() {
+    document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+    var el = renderer.domElement, dita = {}, quante = 0, inizio = null, prima = null, raggioMira = new T.Raycaster(), v2 = new T.Vector2();
+    $('alto').onclick = function () { metti('alto'); };
+    $('dentro').onclick = function () { metti('dentro'); };
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    el.addEventListener('pointerdown', function (e) {
+      if (el.setPointerCapture) { try { el.setPointerCapture(e.pointerId); } catch (x) {} }
+      dita[e.pointerId] = { x: e.clientX, y: e.clientY }; quante = Object.keys(dita).length;
+      inizio = quante === 1 ? { x: e.clientX, y: e.clientY, t: performance.now(), mosso: 0, destro: e.button === 2 } : null; prima = null;
+    });
+    el.addEventListener('pointermove', function (e) {
+      var d = dita[e.pointerId]; if (!d) return;
+      var dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY;
+      if (inizio) inizio.mosso += Math.abs(dx) + Math.abs(dy);
+      if (quante === 1) {
+        if (modo === 'alto') {
+          if (inizio && inizio.destro) sposta(dx, dy);
+          else { orbita.yaw -= dx * 0.0065; orbita.pitch = Math.max(0.3, Math.min(1.5, orbita.pitch + dy * 0.005)); }
+          orbita.toccata = true;
+        } else { passo.yaw += dx * 0.0052; passo.pitch = Math.max(-1.15, Math.min(1.15, passo.pitch + dy * 0.0042)); }
+        ridisegna();
+      } else if (quante === 2 && modo === 'alto') {
+        var k = Object.keys(dita), a = dita[k[0]], b = dita[k[1]], dist = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        if (prima) { orbita.dist = Math.max(2.5, Math.min(90, orbita.dist * prima.dist / Math.max(dist, 1))); sposta(mx - prima.mx, my - prima.my); orbita.toccata = true; ridisegna(); }
+        prima = { dist: dist, mx: mx, my: my };
+      }
+    });
+    function su(e) {
+      if (!dita[e.pointerId]) return;
+      delete dita[e.pointerId]; quante = Object.keys(dita).length; prima = null;
+      if (inizio && modo === 'dentro' && inizio.mosso < 9 && performance.now() - inizio.t < 450) tocco(e.clientX, e.clientY);
+      inizio = null;
+    }
+    el.addEventListener('pointerup', su); el.addEventListener('pointercancel', su);
+    el.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      if (modo === 'alto') { orbita.dist = Math.max(2.5, Math.min(90, orbita.dist * Math.exp(e.deltaY * 0.0012))); orbita.toccata = true; }
+      else { cam.fov = Math.max(40, Math.min(98, cam.fov + e.deltaY * 0.02)); cam.updateProjectionMatrix(); }
+      ridisegna();
+    }, { passive: false });
+    function sposta(dx, dy) {
+      var k = orbita.dist * 0.0016, s = Math.sin(orbita.yaw), c = Math.cos(orbita.yaw), mn = dati.ingombro.min, mx = dati.ingombro.max;
+      orbita.bersaglio.x = Math.max(mn[0], Math.min(mx[0], orbita.bersaglio.x - (c * dx + s * dy) * k));
+      orbita.bersaglio.z = Math.max(mn[2], Math.min(mx[2], orbita.bersaglio.z - (-s * dx + c * dy) * k));
+    }
+    function tocco(x, y) {
+      v2.set(x / window.innerWidth * 2 - 1, -(y / window.innerHeight) * 2 + 1);
+      raggioMira.setFromCamera(v2, cam);
+      var colpi = raggioMira.intersectObjects(pavimenti, false);
+      if (!colpi.length) return;
+      var mx = colpi[0].point.x, mz = colpi[0].point.z, L = Math.hypot(mx - passo.x, mz - passo.z), ux = (mx - passo.x) / (L || 1), uz = (mz - passo.z) / (L || 1), d;
+      // Il pavimento toccato puo' stare oltre un muro, un'anta aperta o un sanitario: il raggio li attraversa e trova
+      // il pavimento dietro. Allora si va fin davanti all'ostacolo, e il segno sta li', non disegnato sopra.
+      for (d = 0.05; d < L; d += 0.04) if (aiMuri(passo.x + ux * d, passo.z + uz * d) < -0.005 || dentro(dati.ante || [], passo.x + ux * d, passo.z + uz * d) || dentro(dati.ingombri, passo.x + ux * d, passo.z + uz * d)) break;
+      if (d < L) { d -= RAGGIO + 0.05; if (d < 0.25) return; mx = passo.x + ux * d; mz = passo.z + uz * d; }
+      passo.meta = { x: mx, z: mz }; passo.fermoDa = 0;
+      urti(passo.meta); // la meta dove ci si puo' stare davvero: a un passo dal muro, non attaccata
+      segno.position.set(passo.meta.x, 0.02, passo.meta.z); segno.visible = true;
+      ridisegna();
+    }
+    window.addEventListener('keydown', function (e) { if (modo !== 'dentro') return; if (/^(Arrow|Key[WASDQE])/.test(e.code)) { tasti[e.code] = true; e.preventDefault(); ridisegna(); } });
+    window.addEventListener('keyup', function (e) { delete tasti[e.code]; });
+    window.addEventListener('blur', function () { tasti = {}; leva.x = leva.y = 0; });
+
+    var lv = $('leva'), pomo = lv.firstElementChild;
+    function muoviLeva(e) {
+      var r = lv.getBoundingClientRect(), R = r.width / 2, dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R), d = Math.hypot(dx, dy), m = Math.min(d, R - 14);
+      if (d > 0) { dx = dx / d * m; dy = dy / d * m; }
+      pomo.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      leva.x = dx / (R - 14); leva.y = dy / (R - 14);
+      ridisegna();
+    }
+    lv.addEventListener('pointerdown', function (e) { leva.id = e.pointerId; try { lv.setPointerCapture(e.pointerId); } catch (x) {} muoviLeva(e); e.preventDefault(); });
+    lv.addEventListener('pointermove', function (e) { if (leva.id === e.pointerId) muoviLeva(e); });
+    function lasciaLeva(e) { if (leva.id !== e.pointerId) return; leva.id = null; leva.x = leva.y = 0; pomo.style.transform = ''; }
+    lv.addEventListener('pointerup', lasciaLeva); lv.addEventListener('pointercancel', lasciaLeva);
+  }
+})();

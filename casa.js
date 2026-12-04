@@ -21,16 +21,20 @@
     });
   }
 
+  // Il testo del messaggio lo scrive il generatore (data-testo): per una casa che ha solo la variante
+  // vuota non nomina l'altra. Qui si aggiunge l'indirizzo vero della pagina.
   var wa = document.getElementById('whatsapp');
-  if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(document.title.split(' · ')[0] + ': guarda la casa in 3D, vuota e arredata. ' + indirizzo);
+  if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent((wa.getAttribute('data-testo') || document.title.split(' · ')[0] + ': guarda la casa in 3D.') + ' ' + indirizzo);
 
   var copia = document.getElementById('copia');
   if (copia) {
+    // L'etichetta si legge una volta sola: con due tocchi ravvicinati restava scritto "Link copiato" per sempre.
+    var etichetta = copia.textContent, rimetti = null;
     copia.addEventListener('click', function () {
       var fatto = function () {
-        var prima = copia.textContent;
         copia.textContent = 'Link copiato';
-        setTimeout(function () { copia.textContent = prima; }, 2000);
+        clearTimeout(rimetti);
+        rimetti = setTimeout(function () { copia.textContent = etichetta; }, 2000);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(indirizzo).then(fatto, function () { prompt('Copia il link:', indirizzo); });
       else prompt('Copia il link:', indirizzo);

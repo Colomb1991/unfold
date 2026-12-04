@@ -1,7 +1,8 @@
-// "Gira la casa": la casa vista da piu' angoli, vuota e arredata, fatta di immagini gia' pronte.
+// "Gira la casa": la casa vista da piu' angoli, fatta di immagini gia' pronte.
 // Non c'e' niente da calcolare sul telefono: si apre subito e non puo' bloccarsi.
-// Si trascina col dito (o col mouse) per girarla; i due pulsanti cambiano vuota / arredata
-// tenendo lo stesso angolo.
+// Si trascina col dito (o col mouse) per girarla. Se la pagina ha i due pulsanti, cambiano
+// vuota / arredata tenendo lo stesso angolo; una casa con una sola variante non li ha, e
+// allora si caricano solo le sue immagini.
 (function () {
   'use strict';
   var fermo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -30,7 +31,12 @@
       img.src = indirizzo(variante, ((angolo % n) + n) % n);
     };
     carica(variante);
-    setTimeout(function () { carica(variante === 'arredata' ? 'vuota' : 'arredata'); }, 1200);
+    // Le altre varianti sono quelle dei pulsanti: senza pulsanti non c'e' altro da caricare.
+    setTimeout(function () {
+      Array.prototype.forEach.call(box.querySelectorAll('[data-variante-scelta]'), function (b) {
+        carica(b.getAttribute('data-variante-scelta'));
+      });
+    }, 1200);
 
     // Trascinare in orizzontale gira la casa; in verticale la pagina scorre come sempre.
     var da = null, passo = 46;

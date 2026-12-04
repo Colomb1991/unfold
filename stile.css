@@ -35,7 +35,7 @@ img { display: block; max-width: 100%; }
 .testata nav a:hover { background: var(--vetro-2); color: var(--testo); }
 
 /* pulsanti */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 58px; padding: 0 30px; border: 1px solid transparent; border-radius: 999px; background: linear-gradient(180deg, var(--rame-2), var(--rame) 55%, var(--rame-scuro)); color: #1B0E06; font: 700 17px "Manrope", sans-serif; text-decoration: none; cursor: pointer; box-shadow: 0 12px 34px rgba(240, 118, 60, 0.35); transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; gap: 9px; min-height: 58px; padding: 0 30px; border: 1px solid transparent; border-radius: 999px; background: linear-gradient(180deg, var(--rame-2), var(--rame) 55%, var(--rame-scuro)); color: #1B0E06; font: 700 17px "Manrope", sans-serif; text-decoration: none; cursor: pointer; box-shadow: 0 12px 34px rgba(240, 118, 60, 0.35); transition: transform 0.15s ease, box-shadow 0.15s ease; }
 .btn:hover { transform: translateY(-2px); box-shadow: 0 16px 44px rgba(240, 118, 60, 0.5); }
 .btn--vetro { background: var(--vetro-2); color: var(--testo); border-color: var(--linea); box-shadow: none; }
 .btn--vetro:hover { background: rgba(255, 255, 255, 0.14); box-shadow: none; }
@@ -105,7 +105,7 @@ section.blocco { padding: clamp(54px, 9vw, 120px) 0 0; display: grid; gap: clamp
 .dati { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
 .dati li { font-size: 14px; font-weight: 600; padding: 7px 14px; border-radius: 999px; background: var(--vetro-2); border: 1px solid var(--linea); }
 .visita { position: relative; border-radius: var(--raggio); overflow: hidden; border: 1px solid var(--linea); background: var(--notte-2) center / cover no-repeat; min-height: min(68vh, 640px); display: grid; box-shadow: 0 40px 120px rgba(0, 0, 0, 0.55); }
-.visita__invito { display: grid; place-content: center; justify-items: center; gap: 18px; padding: 30px; text-align: center; background: linear-gradient(180deg, rgba(9, 15, 20, 0.35), rgba(9, 15, 20, 0.82)); }
+.visita__invito { display: grid; place-content: center; justify-items: center; gap: 18px; padding: 30px; text-align: center; background: linear-gradient(180deg, rgba(9, 15, 20, 0.62), rgba(9, 15, 20, 0.9)); }
 .visita__invito h2 { font-size: clamp(36px, 6vw, 64px); }
 .visita__invito p { color: #D5DEE2; max-width: 42ch; font-size: 16px; }
 .visita iframe { width: 100%; height: min(80vh, 760px); border: 0; display: block; background: var(--notte-2); }
@@ -137,7 +137,7 @@ section.blocco { padding: clamp(54px, 9vw, 120px) 0 0; display: grid; gap: clamp
   .marchio { font-size: 22px; gap: 8px; }
   .marchio::before { width: 20px; height: 20px; }
   .testata nav { gap: 0; }
-  .testata nav a { font-size: 14px; padding: 9px 8px; }
+  .testata nav a { font-size: 14px; padding: 11px 8px; margin: -2px 0; }
   .confronto { aspect-ratio: 4 / 3.4; }
   .confronto__mano { width: 46px; height: 46px; margin: -23px 0 0 -23px; font-size: 15px; }
   .numeri span { padding: 0 4px; }
@@ -148,14 +148,17 @@ section.blocco { padding: clamp(54px, 9vw, 120px) 0 0; display: grid; gap: clamp
 /* gira la casa: immagini da piu' angoli, niente da calcolare sul telefono */
 .giro { position: relative; border-radius: var(--raggio); overflow: hidden; border: 1px solid var(--linea); background: #E0DFDD; box-shadow: 0 40px 120px rgba(0, 0, 0, 0.55); aspect-ratio: 4 / 3; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .giro--presa { cursor: grabbing; }
-.giro__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+.giro__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+/* contain e non cover: sul telefono il riquadro e' quasi quadrato e cover tagliava i lati della casa. Lo sfondo delle immagini e' #E0DFDD come il riquadro, quindi le bande non si vedono. */
 .giro__scelta { position: absolute; top: 14px; left: 14px; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(9, 15, 20, 0.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--linea); }
-.giro__scelta button { border: 0; border-radius: 999px; min-height: 42px; padding: 0 18px; background: transparent; color: var(--testo-2); font: 700 13px "Manrope", sans-serif; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+.giro__scelta button { border: 0; border-radius: 999px; min-height: 44px; padding: 0 18px; background: transparent; color: var(--testo-2); font: 700 13px "Manrope", sans-serif; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
 .giro__scelta button[aria-pressed="true"] { background: linear-gradient(180deg, var(--rame-2), var(--rame)); color: #1B0E06; }
 .giro__frecce { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 8px; }
 .giro__frecce button { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--linea); background: rgba(9, 15, 20, 0.78); color: #FFF; font: 400 26px/1 "Outfit", sans-serif; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .giro__aiuto { position: absolute; left: 14px; bottom: 18px; padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; background: rgba(9, 15, 20, 0.7); border: 1px solid var(--linea); pointer-events: none; }
 @media (max-width: 600px) { .giro { aspect-ratio: 1 / 1.02; } .giro__aiuto { font-size: 11px; } }
+/* sotto i 380 px il suggerimento finiva sotto le frecce: sale in alto, o sopra le frecce se in alto c'e' la scelta vuota / arredata */
+@media (max-width: 380px) { .giro__aiuto { top: 14px; bottom: auto; } .giro__scelta ~ .giro__aiuto { top: auto; bottom: 76px; } }
 
 /* filmati: la casa che nasce dalla planimetria e la visita camminando. Sono verticali, come il telefono. */
 .filmato { position: relative; margin: 0 auto; width: min(100%, 46vh, 420px); aspect-ratio: 9 / 16; border-radius: calc(var(--raggio) + 6px); overflow: hidden; border: 1px solid var(--linea); background: #ECEAF3; box-shadow: 0 40px 120px rgba(0, 0, 0, 0.6), 0 0 0 8px rgba(255, 255, 255, 0.04); }
@@ -180,7 +183,7 @@ section.blocco { padding: clamp(54px, 9vw, 120px) 0 0; display: grid; gap: clamp
 .riquadro ul.ambienti { list-style: none; margin: 0; padding: 0; color: var(--testo); }
 .ambienti li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--linea); }
 .ambienti li:last-child { border-bottom: 0; }
-.ambienti li span:last-child { color: var(--testo-2); white-space: nowrap; }
+.ambienti li span + span { color: var(--testo-2); white-space: nowrap; }
 .riquadro .elenco { margin: 0; padding-left: 22px; color: var(--testo-2); display: grid; gap: 9px; font-size: 16px; }
 .elenco strong { color: var(--testo); font-weight: 600; }
 .fascia .fila { margin-top: 8px; }
@@ -196,3 +199,52 @@ section.blocco { padding: clamp(54px, 9vw, 120px) 0 0; display: grid; gap: clamp
   .barra .btn { width: auto; min-height: 46px; padding: 0 20px; font-size: 15px; }
   body.con-barra { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
+
+/* pagina di una casa: copertina con il pulsante della visita 3D, pianta con i nomi, dati */
+.copertina { display: grid; gap: 22px; }
+.copertina .scheda__capo { gap: 16px; align-content: center; }
+.copertina h1 { overflow-wrap: break-word; }
+.copertina__img { margin: 0; aspect-ratio: 16 / 10; border-radius: var(--raggio); overflow: hidden; border: 1px solid var(--linea); background: #E0DFDD; box-shadow: 0 40px 120px rgba(0, 0, 0, 0.55); }
+.copertina__img img { width: 100%; height: 100%; object-fit: cover; }
+.copertina__img--pianta { padding: 22px; background: radial-gradient(120% 120% at 20% 0%, #24404D, #0E1820 70%); color: #E9EEF0; }
+.copertina__img--pianta svg { display: block; width: 100%; height: 100%; }
+.btn--grande { min-height: 68px; padding: 0 38px; font-size: 19px; }
+.invito { display: grid; gap: 12px; justify-items: start; margin-top: 4px; }
+.invito__nota { font-size: 15px; color: var(--testo-2); max-width: 52ch; }
+.colonna { display: grid; gap: 18px; align-content: start; }
+/* la pianta: i muri restano sottili a qualsiasi misura, le scritte crescono con il disegno */
+.pianta { margin: 0; display: grid; gap: 12px; padding: clamp(14px, 3vw, 30px); border-radius: var(--raggio); border: 1px solid var(--linea); background: radial-gradient(120% 120% at 20% 0%, #213945, #0E1820 72%); }
+.pianta__svg { display: block; width: 100%; height: auto; max-height: 640px; }
+.pianta__stanze polygon { fill: rgba(255, 255, 255, 0.07); stroke: #E9EEF0; stroke-width: 2.5px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.pianta__scritte text { fill: var(--testo); font-family: "Manrope", system-ui, sans-serif; font-weight: 700; }
+.pianta__scritte .pianta__mq { fill: var(--rame-2); font-weight: 600; }
+.pianta__n circle { fill: var(--rame); }
+.pianta__n text { fill: #1B0E06; font-weight: 800; }
+.pianta figcaption { font-size: 13px; color: var(--testo-2); text-align: center; }
+.ambienti__n { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 9px; border-radius: 50%; background: var(--rame); color: #1B0E06; font-size: 12px; font-weight: 800; }
+.riquadro ul.voci { list-style: none; margin: 0; padding: 0; color: var(--testo); }
+.voci li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--linea); }
+.voci li:last-child { border-bottom: 0; }
+.voci li span { color: var(--testo-2); }
+.voci li strong { font-weight: 600; text-align: right; }
+.voci li span + strong { white-space: nowrap; } /* "120 m²" non si spezza: va a capo l'etichetta */
+.voci li strong:only-child { text-align: left; }
+/* il secondo invito alla visita 3D: piu' basso della visita completa, e con il testo ben leggibile sull'immagine */
+.visita--invito { min-height: 0; }
+.visita--invito .visita__invito { padding: clamp(40px, 8vw, 84px) 24px; gap: 16px; background: linear-gradient(180deg, rgba(9, 15, 20, 0.76), rgba(9, 15, 20, 0.92)); }
+.in-fondo { text-align: center; font-size: 14.5px; }
+.in-fondo a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; color: var(--testo-2); text-underline-offset: 3px; }
+/* i rimandi scritti in piccolo si toccano comunque bene: 44 px di altezza senza spostare le righe */
+.marchio { padding: 5px 0; margin: -5px 0; }
+.scheda .nota a, .piede a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+@media (max-width: 899px) { .copertina__img { order: -1; } }
+@media (min-width: 900px) {
+  .copertina { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 52px; align-items: center; padding: 18px 0 6px; }
+  .copertina .scheda__capo h1 { font-size: clamp(44px, 5.2vw, 74px); }
+  .blocco--fianco { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); column-gap: 56px; align-items: center; }
+  .due--pianta { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .due--chi { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; }
+}
+.visita { background-clip: padding-box; }
+.visita--invito .occhiello { color: var(--rame-2); font-size: 12.5px; }
+.visita--invito .visita__invito p { max-width: 56ch; }

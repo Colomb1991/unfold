@@ -1,0 +1,65 @@
+{
+ "slug": "appartamento-livorno-q8jje7",
+ "nome": "Appartamento a Livorno",
+ "mq": 120,
+ "mqAnnuncio": null,
+ "ambienti": [
+  {
+   "nome": "Camera 1",
+   "mq": 13.8
+  },
+  {
+   "nome": "Sala",
+   "mq": 12.5
+  },
+  {
+   "nome": "Camera 2",
+   "mq": 13.5
+  },
+  {
+   "nome": "Cucina",
+   "mq": 13.3
+  },
+  {
+   "nome": "Corridoio",
+   "mq": 8.6
+  },
+  {
+   "nome": "Bagno 1",
+   "mq": 3.6
+  },
+  {
+   "nome": "Disimpegno",
+   "mq": 2.6
+  },
+  {
+   "nome": "Bagno 2",
+   "mq": 4
+  },
+  {
+   "nome": "Ripostiglio",
+   "mq": 3.5
+  },
+  {
+   "nome": "Ingresso",
+   "mq": 6.9
+  },
+  {
+   "nome": "Camera 3",
+   "mq": 15.7
+  },
+  {
+   "nome": "Soggiorno",
+   "mq": 21.9
+  }
+ ],
+ "zona": "Livorno",
+ "agenzia": "",
+ "annuncio": "",
+ "dettagli": [],
+ "visibilita": "link",
+ "esempio": false,
+ "soloVuota": true,
+ "piantina": "<svg viewBox=\"-20 -20 999 1845\" aria-hidden=\"true\" fill=\"rgba(255,255,255,0.07)\" stroke=\"currentColor\" stroke-width=\"7\" stroke-linejoin=\"round\"><polygon points=\"0,0 335,0 335,495 0,495\"/><polygon points=\"335,0 632,0 632,495 335,495\"/><polygon points=\"632,0 959,0 959,495 632,495\"/><polygon points=\"171,495 482,495 482,993 171,993\"/><polygon points=\"482,495 632,495 632,1266 482,1266\"/><polygon points=\"632,495 959,495 959,644 632,644\"/><polygon points=\"632,877 757,877 757,1122 632,1122\"/><polygon points=\"757,877 947,877 947,1122 757,1122\"/><polygon points=\"632,1122 959,1122 959,1266 632,1266\"/><polygon points=\"171,993 482,993 482,1266 171,1266\"/><polygon points=\"120,1266 476,1266 476,1805 120,1805\"/><polygon points=\"476,1266 959,1266 959,1805 476,1805\"/></svg>",
+ "aggiunta": "2026-12-04"
+}
