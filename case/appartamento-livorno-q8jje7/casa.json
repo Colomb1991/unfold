@@ -1,20 +1,20 @@
 {
  "slug": "appartamento-livorno-q8jje7",
  "nome": "Appartamento a Livorno",
- "mq": 132,
+ "mq": 142,
  "mqAnnuncio": 168,
  "ambienti": [
   {
    "nome": "Camera 1",
-   "mq": 15.3
+   "mq": 18.6
   },
   {
    "nome": "Sala",
-   "mq": 13.8
+   "mq": 16.8
   },
   {
    "nome": "Camera 2",
-   "mq": 14.9
+   "mq": 18.1
   },
   {
    "nome": "Cucina",
@@ -59,6 +59,6 @@
  "dettagli": [],
  "visibilita": "link",
  "esempio": false,
- "piantina": "<svg viewBox=\"-20 -20 1053 1927\" aria-hidden=\"true\" fill=\"rgba(255,255,255,0.07)\" stroke=\"currentColor\" stroke-width=\"7\" stroke-linejoin=\"round\"><polygon points=\"0,0 354,0 354,518 0,518\"/><polygon points=\"354,0 667,0 667,518 354,518\"/><polygon points=\"667,0 1013,0 1013,518 773,518 773,499 685,499 685,518 667,518\"/><polygon points=\"181,518 509,518 509,1038 181,1038\"/><polygon points=\"509,518 667,518 667,1323 509,1323\"/><polygon points=\"667,518 685,518 685,499 773,499 773,518 1013,518 1013,673 964,673 667,673\"/><polygon points=\"667,917 799,917 799,1173 667,1173\"/><polygon points=\"799,917 1000,917 1000,1173 799,1173\"/><polygon points=\"667,1173 1013,1173 1013,1323 667,1323\"/><polygon points=\"181,1038 509,1038 509,1323 181,1323\"/><polygon points=\"127,1323 503,1323 503,1887 127,1887\"/><polygon points=\"503,1323 1013,1323 1013,1887 503,1887\"/></svg>",
+ "piantina": "<svg viewBox=\"-20 -20 1053 2027\" aria-hidden=\"true\" fill=\"rgba(255,255,255,0.07)\" stroke=\"currentColor\" stroke-width=\"7\" stroke-linejoin=\"round\"><polygon points=\"0,0 354,0 354,618 0,618\"/><polygon points=\"354,0 667,0 667,618 354,618\"/><polygon points=\"667,0 1013,0 1013,618 773,618 773,599 685,599 685,618 667,618\"/><polygon points=\"181,618 509,618 509,1138 181,1138\"/><polygon points=\"509,618 667,618 667,1423 509,1423\"/><polygon points=\"667,618 685,618 685,599 773,599 773,618 1013,618 1013,773 964,773 667,773\"/><polygon points=\"667,1017 799,1017 799,1273 667,1273\"/><polygon points=\"799,1017 1000,1017 1000,1273 799,1273\"/><polygon points=\"667,1273 1013,1273 1013,1423 667,1423\"/><polygon points=\"181,1138 509,1138 509,1423 181,1423\"/><polygon points=\"127,1423 503,1423 503,1987 127,1987\"/><polygon points=\"503,1423 1013,1423 1013,1987 503,1987\"/></svg>",
  "aggiunta": "2026-12-04"
 }
