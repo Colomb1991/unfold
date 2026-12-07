@@ -2,8 +2,9 @@
    strumenti/visita-leggera.js): qui ci sono solo il disegno e i comandi.
    Dall'alto: un dito ruota, due dita avvicinano e spostano, due tocchi avvicinano a un punto; gli stessi
    movimenti hanno i pulsanti in basso, e una guida con le mani disegnate li spiega la prima volta.
-   Dentro: si trascina per guardarsi intorno, si tocca il pavimento (o si usa la leva a sinistra, o le frecce) per camminare,
-   e con la leva a destra ci si gira e si guarda in alto e in basso. */
+   Dentro, chi tocca lo schermo usa solo le due leve: a sinistra si cammina, a destra ci si gira e si guarda in alto e in
+   basso; il dito sull'ambiente non muove niente. Col mouse le leve non ci sono: si trascina per guardarsi intorno, e si
+   cammina con un clic sul pavimento o con le frecce. */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -285,7 +286,7 @@
     segno.visible = false; passo.meta = null;
     var a = $('aiuto'), tocco = matchMedia('(pointer: coarse)').matches;
     a.textContent = alto ? (tocco ? 'Un dito gira la casa · due dita la avvicinano e la spostano' : 'Trascina per girare · rotella per avvicinare · tasto destro per spostare')
-      : (tocco ? 'A sinistra cammini, a destra ti giri · o tocca il pavimento per andarci' : 'Trascina per guardarti intorno · clic sul pavimento o frecce per camminare');
+      : (tocco ? 'Usa le due leve: a sinistra cammini, a destra ti giri' : 'Trascina per guardarti intorno · clic sul pavimento o frecce per camminare');
     a.classList.toggle('su', !alto); a.classList.toggle('alto', alto); a.classList.remove('via'); clearTimeout(metti.t); metti.t = setTimeout(function () { a.classList.add('via'); }, 6500);
     if (guida && !guida.hidden) a.classList.add('via');
     if (alto) $('dove').textContent = 'Vista dall\'alto'; else dove();
@@ -633,7 +634,12 @@
     $('alto').onclick = function () { metti('alto'); };
     $('dentro').onclick = function () { metti('dentro'); };
     el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    // Dentro casa, chi tocca lo schermo usa solo le due leve: il dito sull'ambiente non gira e non fa camminare. Prima girava
+    // al contrario della leva, e bastava che il pollice partisse appena fuori dal cerchio per trovarsi girati dall'altra parte.
+    // Vale solo dove le leve si vedono: col mouse (e dall'alto) resta tutto com'era.
+    function soloLeve(e) { return modo === 'dentro' && e.pointerType !== 'mouse' && $('leva').offsetWidth > 0; }
     el.addEventListener('pointerdown', function (e) {
+      if (soloLeve(e)) return;
       if (el.setPointerCapture) { try { el.setPointerCapture(e.pointerId); } catch (x) {} }
       dita[e.pointerId] = { x: e.clientX, y: e.clientY }; quante = Object.keys(dita).length;
       inizio = quante === 1 ? { x: e.clientX, y: e.clientY, t: performance.now(), mosso: 0, destro: e.button === 2 } : null; prima = null;
@@ -648,7 +654,8 @@
           if (inizio && inizio.destro) sposta(dx, dy);
           else { orbita.yaw -= dx * 0.0065; orbita.pitch = Math.max(0.3, Math.min(1.5, orbita.pitch + dy * 0.005)); }
           orbita.toccata = true;
-        } else { passo.yaw += dx * 0.0052; passo.pitch = Math.max(-1.15, Math.min(1.15, passo.pitch + dy * 0.0042)); }
+        } else if (soloLeve(e)) return; // dito rimasto giu' da prima di entrare
+        else { passo.yaw += dx * 0.0052; passo.pitch = Math.max(-1.15, Math.min(1.15, passo.pitch + dy * 0.0042)); }
         ridisegna();
       } else if (quante === 2 && modo === 'alto') {
         var k = Object.keys(dita), a = dita[k[0]], b = dita[k[1]], dist = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
@@ -659,7 +666,7 @@
     function su(e) {
       if (!dita[e.pointerId]) return;
       delete dita[e.pointerId]; quante = Object.keys(dita).length; prima = null;
-      if (inizio && modo === 'dentro' && inizio.mosso < 9 && performance.now() - inizio.t < 450) tocco(e.clientX, e.clientY);
+      if (inizio && modo === 'dentro' && !soloLeve(e) && inizio.mosso < 9 && performance.now() - inizio.t < 450) tocco(e.clientX, e.clientY);
       if (inizio && modo === 'alto' && !inizio.destro && inizio.mosso < 9 && performance.now() - inizio.t < 320) { // due tocchi: ci si avvicina li'
         var ora = performance.now();
         if (primoTocco && ora - primoTocco.t < 400 && Math.hypot(e.clientX - primoTocco.x, e.clientY - primoTocco.y) < 40) { primoTocco = null; avvicinaA(e.clientX, e.clientY); }
