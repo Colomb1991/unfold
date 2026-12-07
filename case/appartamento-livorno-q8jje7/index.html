@@ -6,16 +6,16 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#090F14">
 <title>Appartamento a Livorno · Unfold</title>
-<meta name="description" content="Guarda la casa in 3D: da ogni lato, con la pianta e le misure delle stanze.">
+<meta name="description" content="Guarda la casa in 3D: vuota e arredata, da ogni lato.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Unfold">
 <meta property="og:title" content="Appartamento a Livorno · Unfold">
-<meta property="og:description" content="Guarda la casa in 3D: da ogni lato, con la pianta e le misure delle stanze.">
-<meta property="og:image" content="https://colomb1991.github.io/unfold/case/appartamento-livorno-q8jje7/img/alto-vuota.jpg">
+<meta property="og:description" content="Guarda la casa in 3D: vuota e arredata, da ogni lato.">
+<meta property="og:image" content="https://colomb1991.github.io/unfold/case/appartamento-livorno-q8jje7/img/alto-arredata.jpg">
 <meta property="og:url" content="https://colomb1991.github.io/unfold/case/appartamento-livorno-q8jje7/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090F14'/%3E%3Cpath d='M18 14h22a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H18z' fill='%23F0763C' transform='rotate(-8 32 32)'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../../stile.css?v=8">
+<link rel="stylesheet" href="../../stile.css?v=9">
 </head>
 <body>
 <div class="dentro">
@@ -27,33 +27,49 @@
       <h1>Appartamento a Livorno</h1>
       <ul class="dati"><li>Livorno</li><li>168 m²</li><li>12 ambienti</li></ul>
       <div class="invito">
-        <a class="btn btn--grande" href="entra.html">Entra nella casa in 3D</a>
+        <a class="btn btn--grande" href="entra.html">Entra nella casa arredata</a>
+        <a class="btn btn--vetro" href="entra-vuota.html">Entra nella casa vuota</a>
         <p class="invito__nota">Ruota la casa con un dito, poi entra e cammina nelle stanze.</p>
       </div>
       
     </div>
-    <figure class="copertina__img"><img src="img/alto-vuota.jpg" alt="Appartamento a Livorno vista dall'alto"></figure>
+    <figure class="copertina__img"><img src="img/alto-arredata.jpg" alt="Appartamento a Livorno vista dall'alto"></figure>
   </section>
   <section class="blocco blocco--fianco">
     <div class="capo">
       <p class="occhiello">La casa che gira</p>
       <h2>Guardala <em>da ogni lato.</em></h2>
-      <p class="nota">Trascina sull'immagine per girare la casa. Sono immagini del modello 3D, non fotografie.</p>
+      <p class="nota">Trascina sull'immagine per girare la casa. Tocca <strong>Vuota</strong> o <strong>Arredata</strong> per cambiarla. Sono immagini del modello 3D, non fotografie.</p>
     </div>
-    <div class="giro" data-base="img/giro/" data-n="8" data-variante="vuota">
-    <img class="giro__img" src="img/giro/vuota-0.jpg" alt="Appartamento a Livorno vista dall'alto" draggable="false">
+    <div class="giro" data-base="img/giro/" data-n="8" data-variante="arredata">
+    <img class="giro__img" src="img/giro/arredata-0.jpg" alt="Appartamento a Livorno vista dall'alto" draggable="false">
+    <div class="giro__scelta" role="group" aria-label="Vuota o arredata">
+      <button type="button" data-variante-scelta="vuota" aria-pressed="false">Vuota</button>
+      <button type="button" data-variante-scelta="arredata" aria-pressed="true">Arredata</button>
+    </div>
     <span class="giro__aiuto">Trascina per girarla</span>
     <div class="giro__frecce"><button type="button" data-gira="-1" aria-label="Gira a sinistra">‹</button><button type="button" data-gira="1" aria-label="Gira a destra">›</button></div>
   </div>
   </section>
   <section class="blocco">
+    <div class="capo"><p class="occhiello">Prima e dopo</p><h2>La stessa casa, <em>vuota e arredata.</em></h2></div>
+    <div class="confronto">
+    <img src="img/alto-arredata.jpg" alt="Appartamento a Livorno: arredata">
+    <img class="confronto__sopra" src="img/alto-vuota.jpg" alt="Appartamento a Livorno: vuota">
+    <span class="confronto__eti confronto__eti--a">Vuota</span><span class="confronto__eti confronto__eti--b">Arredata</span>
+    <span class="confronto__mano" aria-hidden="true">‹›</span>
+    <input type="range" min="0" max="100" value="50" step="0.1" aria-label="Trascina per confrontare la casa vuota e arredata">
+  </div>
+    <p class="sotto-confronto">Trascina la linea. Sono immagini del modello 3D, non fotografie.</p>
+  </section>
+  <section class="blocco">
     <div class="capo"><p class="occhiello">La pianta</p><h2>Stanza <em>per stanza.</em></h2></div>
     <div class="due due--pianta">
-      <figure class="pianta"><svg class="pianta__svg" viewBox="-20 -20 1053 1927" role="img" aria-label="Pianta schematica: Camera 1 15 m², Sala 14 m², Camera 2 15 m², Cucina 15 m², Corridoio 9,4 m², Bagno 1 4,1 m², Disimpegno 2,8 m², Bagno 2 4,4 m², Ripostiglio 3,8 m², Ingresso 7,6 m², Camera 3 17 m², Soggiorno 24 m²"><g class="pianta__stanze"><polygon points="0,0 354,0 354,518 0,518"/><polygon points="354,0 667,0 667,518 354,518"/><polygon points="667,0 1013,0 1013,518 773,518 773,499 685,499 685,518 667,518"/><polygon points="181,518 509,518 509,1038 181,1038"/><polygon points="509,518 667,518 667,1323 509,1323"/><polygon points="667,518 685,518 685,499 773,499 773,518 1013,518 1013,673 964,673 667,673"/><polygon points="667,917 799,917 799,1173 667,1173"/><polygon points="799,917 1000,917 1000,1173 799,1173"/><polygon points="667,1173 1013,1173 1013,1323 667,1323"/><polygon points="181,1038 509,1038 509,1323 181,1323"/><polygon points="127,1323 503,1323 503,1887 127,1887"/><polygon points="503,1323 1013,1323 1013,1887 503,1887"/></g><g class="pianta__scritte" text-anchor="middle"><g transform="translate(177 259)"><text y="-13.9" font-size="40.4">Camera 1</text><text class="pianta__mq" y="37.5" font-size="36.9">15 m²</text></g><g transform="translate(510.5 259)"><text y="-13.9" font-size="40.4">Sala</text><text class="pianta__mq" y="37.5" font-size="36.9">14 m²</text></g><g transform="translate(840 259)"><text y="-13.9" font-size="40.4">Camera 2</text><text class="pianta__mq" y="37.5" font-size="36.9">15 m²</text></g><g transform="translate(345 778)"><text y="-13.9" font-size="40.4">Cucina</text><text class="pianta__mq" y="37.5" font-size="36.9">15 m²</text></g><g transform="translate(588 920.5) rotate(-90)"><text y="-13.9" font-size="40.4">Corridoio</text><text class="pianta__mq" y="37.5" font-size="36.9">9,4 m²</text></g><g transform="translate(769.3 593.8)"><text y="-13.9" font-size="40.4">Bagno 1</text><text class="pianta__mq" y="37.5" font-size="36.9">4,1 m²</text></g><g transform="translate(733 1045) rotate(-90)"><text y="-11.8" font-size="35.1">Disimpegno</text><text class="pianta__mq" y="32.5" font-size="31.6">2,8 m²</text></g><g transform="translate(899.5 1045)"><text y="-38.5" font-size="40.4">Bagno</text><text y="10.8" font-size="40.4">2</text><text class="pianta__mq" y="62.1" font-size="36.9">4,4 m²</text></g><g transform="translate(840 1248)"><text y="-13.9" font-size="40.4">Ripostiglio</text><text class="pianta__mq" y="37.5" font-size="36.9">3,8 m²</text></g><g transform="translate(345 1180.5)"><text y="-13.9" font-size="40.4">Ingresso</text><text class="pianta__mq" y="37.5" font-size="36.9">7,6 m²</text></g><g transform="translate(315 1605)"><text y="-13.9" font-size="40.4">Camera 3</text><text class="pianta__mq" y="37.5" font-size="36.9">17 m²</text></g><g transform="translate(758 1605)"><text y="-13.9" font-size="40.4">Soggiorno</text><text class="pianta__mq" y="37.5" font-size="36.9">24 m²</text></g></g></svg><figcaption>Pianta schematica ricavata dal modello 3D: non è un disegno tecnico.</figcaption></figure>
+      <figure class="pianta"><svg class="pianta__svg" viewBox="-20 -20 1053 1927" role="img" aria-label="Pianta schematica: Camera 1 15 m², Sala 14 m², Camera 2 15 m², Cucina 15 m², Corridoio 9,4 m², Bagno 1 4,1 m², Disimpegno 2,8 m², Bagno 2 4,4 m², Ripostiglio 3,8 m², Ingresso 7,6 m², Camera 3 17 m², Camera 4 24 m²"><g class="pianta__stanze"><polygon points="0,0 354,0 354,518 0,518"/><polygon points="354,0 667,0 667,518 354,518"/><polygon points="667,0 1013,0 1013,518 773,518 773,499 685,499 685,518 667,518"/><polygon points="181,518 509,518 509,1038 181,1038"/><polygon points="509,518 667,518 667,1323 509,1323"/><polygon points="667,518 685,518 685,499 773,499 773,518 1013,518 1013,673 964,673 667,673"/><polygon points="667,917 799,917 799,1173 667,1173"/><polygon points="799,917 1000,917 1000,1173 799,1173"/><polygon points="667,1173 1013,1173 1013,1323 667,1323"/><polygon points="181,1038 509,1038 509,1323 181,1323"/><polygon points="127,1323 503,1323 503,1887 127,1887"/><polygon points="503,1323 1013,1323 1013,1887 503,1887"/></g><g class="pianta__scritte" text-anchor="middle"><g transform="translate(177 259)"><text y="-13.9" font-size="40.4">Camera 1</text><text class="pianta__mq" y="37.5" font-size="36.9">15 m²</text></g><g transform="translate(510.5 259)"><text y="-13.9" font-size="40.4">Sala</text><text class="pianta__mq" y="37.5" font-size="36.9">14 m²</text></g><g transform="translate(840 259)"><text y="-13.9" font-size="40.4">Camera 2</text><text class="pianta__mq" y="37.5" font-size="36.9">15 m²</text></g><g transform="translate(345 778)"><text y="-13.9" font-size="40.4">Cucina</text><text class="pianta__mq" y="37.5" font-size="36.9">15 m²</text></g><g transform="translate(588 920.5) rotate(-90)"><text y="-13.9" font-size="40.4">Corridoio</text><text class="pianta__mq" y="37.5" font-size="36.9">9,4 m²</text></g><g transform="translate(769.3 593.8)"><text y="-13.9" font-size="40.4">Bagno 1</text><text class="pianta__mq" y="37.5" font-size="36.9">4,1 m²</text></g><g transform="translate(733 1045) rotate(-90)"><text y="-11.8" font-size="35.1">Disimpegno</text><text class="pianta__mq" y="32.5" font-size="31.6">2,8 m²</text></g><g transform="translate(899.5 1045)"><text y="-38.5" font-size="40.4">Bagno</text><text y="10.8" font-size="40.4">2</text><text class="pianta__mq" y="62.1" font-size="36.9">4,4 m²</text></g><g transform="translate(840 1248)"><text y="-13.9" font-size="40.4">Ripostiglio</text><text class="pianta__mq" y="37.5" font-size="36.9">3,8 m²</text></g><g transform="translate(345 1180.5)"><text y="-13.9" font-size="40.4">Ingresso</text><text class="pianta__mq" y="37.5" font-size="36.9">7,6 m²</text></g><g transform="translate(315 1605)"><text y="-13.9" font-size="40.4">Camera 3</text><text class="pianta__mq" y="37.5" font-size="36.9">17 m²</text></g><g transform="translate(758 1605)"><text y="-13.9" font-size="40.4">Camera 4</text><text class="pianta__mq" y="37.5" font-size="36.9">24 m²</text></g></g></svg><figcaption>Pianta schematica ricavata dal modello 3D: non è un disegno tecnico.</figcaption></figure>
       <div class="colonna">
       <div class="riquadro">
         <h3>Gli ambienti</h3>
-        <ul class="ambienti"><li><span>Camera 1</span><span>15 m²</span></li><li><span>Sala</span><span>14 m²</span></li><li><span>Camera 2</span><span>15 m²</span></li><li><span>Cucina</span><span>15 m²</span></li><li><span>Corridoio</span><span>9,4 m²</span></li><li><span>Bagno 1</span><span>4,1 m²</span></li><li><span>Disimpegno</span><span>2,8 m²</span></li><li><span>Bagno 2</span><span>4,4 m²</span></li><li><span>Ripostiglio</span><span>3,8 m²</span></li><li><span>Ingresso</span><span>7,6 m²</span></li><li><span>Camera 3</span><span>17 m²</span></li><li><span>Soggiorno</span><span>24 m²</span></li></ul>
+        <ul class="ambienti"><li><span>Camera 1</span><span>15 m²</span></li><li><span>Sala</span><span>14 m²</span></li><li><span>Camera 2</span><span>15 m²</span></li><li><span>Cucina</span><span>15 m²</span></li><li><span>Corridoio</span><span>9,4 m²</span></li><li><span>Bagno 1</span><span>4,1 m²</span></li><li><span>Disimpegno</span><span>2,8 m²</span></li><li><span>Bagno 2</span><span>4,4 m²</span></li><li><span>Ripostiglio</span><span>3,8 m²</span></li><li><span>Ingresso</span><span>7,6 m²</span></li><li><span>Camera 3</span><span>17 m²</span></li><li><span>Camera 4</span><span>24 m²</span></li></ul>
       </div>
       <div class="riquadro">
         <h3>In breve</h3>
@@ -67,11 +83,12 @@
     <div class="galleria"><figure><img src="img/alto-sera.jpg" alt="Appartamento a Livorno: di sera" loading="lazy"><figcaption>Di sera</figcaption></figure></div>
   </section>
   <section class="blocco">
-    <div class="visita visita--invito" style="background-image:url(img/alto-vuota.jpg)">
+    <div class="visita visita--invito" style="background-image:url(img/alto-arredata.jpg)">
       <div class="visita__invito">
         <p class="occhiello">La visita 3D</p>
         <h2>Camminaci <em>dentro.</em></h2>
-        <a class="btn btn--grande" href="entra.html">Entra nella casa in 3D</a>
+        <a class="btn btn--grande" href="entra.html">Entra nella casa arredata</a>
+        <a class="btn btn--vetro" href="entra-vuota.html">Entra nella casa vuota</a>
         <p>Ruota la casa con un dito, poi entra e cammina nelle stanze.</p>
       </div>
     </div>
@@ -84,17 +101,18 @@
       <p class="nota">A chi vuoi fargliela vedere: si apre dal telefono, senza installare niente.</p>
       <div class="fila">
         <button class="btn btn--vetro" type="button" id="copia">Copia il link</button>
-        <a class="btn btn--vetro" id="whatsapp" target="_blank" rel="noopener noreferrer" data-testo="Appartamento a Livorno: guarda la casa in 3D." href="https://wa.me/?text=Appartamento%20a%20Livorno%3A%20guarda%20la%20casa%20in%203D.%20https%3A%2F%2Fcolomb1991.github.io%2Funfold%2Fcase%2Fappartamento-livorno-q8jje7%2F">Manda su WhatsApp</a>
+        <a class="btn btn--vetro" id="whatsapp" target="_blank" rel="noopener noreferrer" data-testo="Appartamento a Livorno: guarda la casa in 3D, vuota e arredata." href="https://wa.me/?text=Appartamento%20a%20Livorno%3A%20guarda%20la%20casa%20in%203D%2C%20vuota%20e%20arredata.%20https%3A%2F%2Fcolomb1991.github.io%2Funfold%2Fcase%2Fappartamento-livorno-q8jje7%2F">Manda su WhatsApp</a>
       </div>
     </div>
     </div>
   </section>
-  <p class="in-fondo"><a href="visita.html?variante=prima&amp;v=8">Visita completa, da computer</a></p>
+  <p class="in-fondo"><a href="visita.html?variante=dopo&amp;v=9">Visita completa, da computer</a></p>
 </main>
-<footer class="piede"><p>Modello 3D realizzato da <a href="../../">Unfold</a> · Livorno</p><p>Le misure del modello sono indicative: vanno sempre verificate sul posto.</p></footer>
+<footer class="piede"><p>Modello 3D realizzato da <a href="../../">Unfold</a> · Livorno</p><p>Arredo virtuale a scopo illustrativo. Le misure vanno sempre verificate sul posto.</p></footer>
 </div>
 
-<script src="../../giro.js?v=8"></script>
-<script src="../../casa.js?v=8"></script>
+<script src="../../giro.js?v=9"></script>
+<script src="../../confronto.js?v=9"></script>
+<script src="../../casa.js?v=9"></script>
 </body>
 </html>

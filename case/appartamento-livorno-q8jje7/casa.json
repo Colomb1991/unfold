@@ -49,7 +49,7 @@
    "mq": 17.3
   },
   {
-   "nome": "Soggiorno",
+   "nome": "Camera 4",
    "mq": 24.2
   }
  ],
@@ -59,7 +59,6 @@
  "dettagli": [],
  "visibilita": "link",
  "esempio": false,
- "soloVuota": true,
  "piantina": "<svg viewBox=\"-20 -20 1053 1927\" aria-hidden=\"true\" fill=\"rgba(255,255,255,0.07)\" stroke=\"currentColor\" stroke-width=\"7\" stroke-linejoin=\"round\"><polygon points=\"0,0 354,0 354,518 0,518\"/><polygon points=\"354,0 667,0 667,518 354,518\"/><polygon points=\"667,0 1013,0 1013,518 773,518 773,499 685,499 685,518 667,518\"/><polygon points=\"181,518 509,518 509,1038 181,1038\"/><polygon points=\"509,518 667,518 667,1323 509,1323\"/><polygon points=\"667,518 685,518 685,499 773,499 773,518 1013,518 1013,673 964,673 667,673\"/><polygon points=\"667,917 799,917 799,1173 667,1173\"/><polygon points=\"799,917 1000,917 1000,1173 799,1173\"/><polygon points=\"667,1173 1013,1173 1013,1323 667,1323\"/><polygon points=\"181,1038 509,1038 509,1323 181,1323\"/><polygon points=\"127,1323 503,1323 503,1887 127,1887\"/><polygon points=\"503,1323 1013,1323 1013,1887 503,1887\"/></svg>",
  "aggiunta": "2026-12-04"
 }

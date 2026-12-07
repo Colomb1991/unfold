@@ -83,10 +83,21 @@
     texFatte[chiave] = tex;
     return tex;
   }
+  /** Il quadro astratto del catalogo ("Forma"): lo stesso disegno del motore, che in Node non ha una tela su cui farlo. */
+  function telaForma() {
+    var cv = document.createElement('canvas'), c = cv.getContext('2d');
+    cv.width = 512; cv.height = 768;
+    c.fillStyle = '#e9e2d3'; c.fillRect(0, 0, 512, 768);
+    c.fillStyle = '#77816f'; c.beginPath(); c.ellipse(230, 270, 135, 210, -0.4, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#b59879'; c.beginPath(); c.ellipse(350, 490, 130, 160, 0.65, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#3a4238'; c.lineWidth = 5; c.beginPath(); c.moveTo(80, 680); c.bezierCurveTo(470, 320, 120, 450, 170, 100); c.stroke();
+    return cv;
+  }
   function texImmagine(d, anis, ridisegna) {
-    var tex = new T.Texture(), img = new Image();
+    var tex = d.disegno === 'forma' ? new T.CanvasTexture(telaForma()) : new T.Texture(), img = new Image();
     img.onload = function () { tex.image = img; tex.needsUpdate = true; ridisegna(); };
-    img.src = 'data:image/png;base64,' + d.png;
+    // "uri": un'immagine gia' pronta, la fotografia di un pavimento (dentro il file) o di un quadro (un file accanto)
+    if (!d.disegno) img.src = d.uri || 'data:image/png;base64,' + d.png;
     tex.wrapS = d.avvolgi[0] ? T.RepeatWrapping : T.ClampToEdgeWrapping; tex.wrapT = d.avvolgi[1] ? T.RepeatWrapping : T.ClampToEdgeWrapping;
     tex.repeat.set(d.ripeti[0], d.ripeti[1]); tex.offset.set(d.sposta[0], d.sposta[1]); tex.flipY = d.gira; tex.anisotropy = anis;
     if (d.srgb) tex.encoding = T.sRGBEncoding;
@@ -103,7 +114,10 @@
   var anim = null, riparti = null, barraAlto = null, guida = null;
   var levaGiro = { x: 0, y: 0, id: null }, levaDestra = null; // la leva a destra: ci si gira (e si guarda in alto e in basso)
 
-  Promise.all([fetch('entra.json').then(function (r) { if (!r.ok) throw new Error('manca entra.json'); return r.json(); }), scarica('entra.bin', 6, 88)])
+  // I dati della casa: entra.json ed entra.bin. Una casa con due varianti ne ha due coppie, e la pagina
+  // dell'altra (entra-vuota.html) dice quale aprire con data-dati.
+  var base = /^entra(-[a-z]+)?$/.test($('scena').getAttribute('data-dati') || '') ? $('scena').getAttribute('data-dati') : 'entra';
+  Promise.all([fetch(base + '.json').then(function (r) { if (!r.ok) throw new Error('manca ' + base + '.json'); return r.json(); }), scarica(base + '.bin', 6, 88)])
     .then(function (v) { dati = v[0]; stato.textContent = 'Preparo le stanze…'; avanza.style.width = '92%'; return new Promise(function (ok) { setTimeout(function () { ok(v[1]); }, 30); }); })
     .then(costruisci)
     .catch(function (e) { fallito('La visita non si è aperta (' + (e && e.message ? e.message : 'errore') + ').'); });
@@ -339,6 +353,22 @@
         for (j = 0; j < ante.length; j++) {
           var r = ante[j], vx = (r[0] + r[2]) / 2 - x, vz = (r[1] + r[3]) / 2 - z;
           if (rett(r, x, z) < 1 && Math.abs(angolo(Math.atan2(-vx, -vz) - yaw)) < 0.6) { punti -= 5; break; } // anta davanti al naso
+        }
+        // Un mobile alto (armadio, scaffale, frigo) vicino e davanti copre la stanza; uno basso proprio sotto il naso la riempie.
+        // Vale per le case salvate con l'altezza degli ingombri (il quinto numero): le altre restano com'erano.
+        for (j = 0; j < cose.length; j++) {
+          var o = cose[j]; if (o[4] === undefined) continue;
+          var grande = o[4] >= 1.2, dq = rett(o, x, z), fino = grande ? 1.4 : 0.6;
+          if (dq >= fino) continue;
+          // Quanto e' davanti: si guardano il suo punto piu' vicino, gli spigoli e i mezzi lati.
+          // Un punto pesa di piu' quanto piu' e' vicino e in mezzo alla vista; di lato, al bordo, quasi niente.
+          var ax = (o[0] + o[2]) / 2, az = (o[1] + o[3]) / 2, peso = 0;
+          var pp = [[Math.max(o[0], Math.min(o[2], x)), Math.max(o[1], Math.min(o[3], z))], [o[0], o[1]], [o[2], o[1]], [o[0], o[3]], [o[2], o[3]], [ax, o[1]], [ax, o[3]], [o[0], az], [o[2], az]];
+          for (k = 0; k < pp.length; k++) {
+            var ox = pp[k][0] - x, oz = pp[k][1] - z, dp = Math.hypot(ox, oz), fuori = Math.abs(angolo(Math.atan2(-ox, -oz) - yaw));
+            if (dp < fino && fuori < 0.8) peso = Math.max(peso, (1 - dp / fino) * (1 - fuori / 0.8));
+          }
+          punti -= (grande ? 5 : 2) * peso;
         }
         if (!meglio || punti > meglio.punti) meglio = { x: x, z: z, yaw: yaw, punti: punti };
       }

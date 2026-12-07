@@ -133,6 +133,8 @@ section.blocco { padding: clamp(54px, 9vw, 120px) 0 0; display: grid; gap: clamp
 
 @media (max-width: 600px) {
   .btn { width: 100%; }
+  /* Nel riquadro della visita il pulsante lungo ("Entra nella casa arredata") resta su una riga. */
+  .visita--invito .btn--grande { padding: 0 16px; }
   /* Sul telefono le tre voci restano tutte: si stringono marchio e voci. */
   .marchio { font-size: 22px; gap: 8px; }
   .marchio::before { width: 20px; height: 20px; }
